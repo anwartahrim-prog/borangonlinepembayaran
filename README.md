@@ -1,4 +1,4 @@
-# Borang Kadar Lain-lain
+# eBorang Pembayaran
 
 Borang permohonan lebih kadar dan alat komunikasi mudah alih yang boleh diisi dan dicetak daripada komputer atau telefon.
 
