@@ -230,6 +230,7 @@ const MONTHS=['JANUARI','FEBRUARI','MAC','APRIL','MEI','JUN','JULAI','OGOS','SEP
 
 /* ===================== DEFINISI BORANG =====================
    Medan: [id, label, jenis, pilihan]. jenis: text tel date rm num sel area calc checks
+   had: peratus lebihan tertinggi yang diluluskan Bendahari sahaja; melebihi had, Bendahari menyokong dan Naib Canselor meluluskan.
    pilihan: q=wajib, w=lebar cetakan daripada 6 lajur, full=lebar penuh skrin, o=senarai, hi=serlah, after=tarikh mula */
 const yr=new Date().getFullYear();
 const prog=(p,loc)=>['Maklumat Program / Aktiviti',[[p+'Program','Nama Program / Aktiviti','text',{q:1,w:6,full:1}],[p+'From','Tarikh Mula','date',{q:1,w:loc?1.5:3}],[p+'To','Tarikh Tamat','date',{q:1,w:loc?1.5:3,after:p+'From'}],...(loc?[[p+'Location','Lokasi Program / Aktiviti','text',{q:1,w:3,full:1}]]:[])]];
@@ -246,7 +247,7 @@ const FORMS=[
  ['Maklumat Program / Aktiviti dan Justifikasi',[['hotelProgram','Nama Program / Aktiviti','text',{q:1,w:6,full:1}],['hotelJust','Justifikasi Mohon Lebih Kadar Kelayakan','area',{q:1,w:6}]]]]},
 {id:'t3',slug:'penceramah',grp:0,name:'Sagu Hati Penceramah / Fasilitator',desc:'Bayaran melebihi kadar sejam penceramah atau fasilitator sambilan',title:LK,cat:'Bayaran Sagu Hati Penceramah / Fasilitator',app:'std',secs:[prog('sp'),fund('sp'),
  ['Maklumat Kategori dan Kadar Bayaran',[['spName','Nama Penceramah / Fasilitator','text',{q:1,w:3}],['spAgency','PTj / Agensi','text',{q:1,w:3}],['spCategory','Kategori Elaun','sel',{q:1,w:2,o:Object.keys(SPEAK)}],['spGrade','Gred / Kumpulan','sel',{q:1,w:4,o:[['top','Kumpulan Pengurusan Tertinggi'],['14','Pengurusan & Profesional Gred 14–15'],['11','Pengurusan & Profesional Gred 11–13'],['9','Pengurusan & Profesional Gred 9–10'],['pelaksana','Kumpulan Pelaksana']]}],['spHours','Bilangan Jam Bayaran','num',{q:1,w:2,step:.5}],['spRate','Kelayakan Bayaran (RM/Jam)','calc',{w:2}],['spEligible','Jumlah Kelayakan Bayaran (RM)','calc',{w:2}],['spRequested','Jumlah Bayaran yang Dipohon (RM)','rm',{q:1,w:2}],['spExcess','Lebihan Kadar (RM)','calc',{w:2,hi:1}],['spPct','Peratus Lebih Kadar (%)','calc',{w:2,hi:1}]]],just('spJust')]},
-{id:'t4',slug:'jamuan',grp:0,name:'Jamuan Makan Minum',desc:'Mesyuarat atau bengkel tidak berpakej',title:LK,cat:'Kadar Jamuan Makan Minum bagi Mesyuarat/Bengkel (Tidak Berpakej)',app:'std',secs:[prog('fd',1),fund('fd'),['Maklumat Kadar Jamuan dan Pengiraan','food'],just('fdJust')]},
+{id:'t4',slug:'jamuan',grp:0,name:'Jamuan Makan Minum',desc:'Mesyuarat atau bengkel tidak berpakej',title:LK,cat:'Kadar Jamuan Makan Minum bagi Mesyuarat/Bengkel (Tidak Berpakej)',app:'std',had:50,secs:[prog('fd',1),fund('fd'),['Maklumat Kadar Jamuan dan Pengiraan','food'],just('fdJust')]},
 {id:'t5',slug:'lain-lain',grp:0,name:'Lain-lain Kadar',desc:'Kadar sedia ada yang tiada dalam kategori lain',title:LK,cat:'Lain-lain Kadar',app:'std',secs:[prog('ot',1),fund('ot'),
  ['Maklumat Kadar dan Pengiraan Lebih Kadar',[['otType','Jenis Permohonan Lebih Kadar (Nyatakan)','text',{q:1,w:6,full:1,hint:'Nyatakan unit kadar sekali, contohnya sejam, sehari atau seorang.'}],['otRequested','Bayaran Lebih Kadar yang Dimohon (RM)','rm',{q:1,w:3}],['otExisting','Kadar Sedia Ada (RM)','rm',{q:1,w:3}],['otExcess','Lebihan Kadar (RM)','calc',{w:3,hi:1}],['otPct','Peratus Lebih Kadar (%)','calc',{w:3,hi:1}]]],just('otJust')]},
 {id:'t6',slug:'tiada-kadar',grp:0,name:'Tiada Kadar dalam PKPU',desc:'Bayaran yang belum ada kadar rasmi',title:'Borang Permohonan Kelulusan',cat:'Tiada Kadar dalam PKPU',app:'std',secs:[prog('nk',1),fund('nk'),
@@ -309,6 +310,9 @@ function calc(id){
  if(id!=='t2'&&budget&&q>budget)notes.push(`Jumlah dimohon melebihi peruntukan ${rm(budget)}.`);
  return{e,q,x:q-e,val,ready,labels,notes}}
 
+/* Pelulus: 'B' Bendahari, 'NC' Naib Canselor, '' belum dapat ditentukan (borang dicetak dengan kedua-dua ruang). */
+function pelulus(f,c){if(!f.had||!c.ready||(f.id==='t4'&&problem(['food','','food',{}])))return'';return Math.round(c.x*100)*100<=Math.round(c.e*100)*f.had?'B':'NC'}
+
 /* ===================== SEMAKAN MEDAN ===================== */
 const fieldsOf=f=>[...f.person,...f.secs.flatMap(s=>s[1]==='food'?[['food','Kadar jamuan','food',{q:1}]]:s[1])].filter(x=>x[2]!=='calc');
 function problem([id,,t,p]){
@@ -355,8 +359,8 @@ function openForm(f,review){
   <div class="dock"><div class="wrap"><div class="prog"><span id="pt"></span><div><i id="pb"></i></div></div><a class="btn sm goreview" href="#${f.slug}-semak">Semak borang</a><button class="btn ${'lg'} goprint" data-do="print">Cetak / Simpan PDF</button></div></div>`}
  refresh();fit()}
 
-function refresh(){const f=cur;if(!f)return;const c=calc(f.id),r=$('res');
- if(r)r.innerHTML=(c.e||c.ready)?`<div class="res"><dl><div><dt>${c.labels[0]}</dt><dd>${rm(c.e)}</dd></div>${c.ready?`<div><dt>${c.labels[1]}</dt><dd>${rm(c.q)}</dd></div><div><dt>Lebihan</dt><dd>${rm(c.x)}</dd></div><div><dt>Peratus lebihan</dt><dd>${pc(c.x,c.e)}</dd></div>`:''}</dl>${c.ready&&c.x>0?`<div class="bar" aria-hidden="true"><i style="width:${c.e/c.q*100}%"></i><i style="width:${c.x/c.q*100}%"></i></div>`:''}${c.ready&&c.x<=0?'<p class="note ok">Kadar ini masih dalam kelayakan. Semak sama ada permohonan lebih kadar benar-benar diperlukan.</p>':''}</div>`:'';
+function refresh(){const f=cur;if(!f)return;const c=calc(f.id),r=$('res'),who=pelulus(f,c);
+ if(r)r.innerHTML=(c.e||c.ready)?`<div class="res"><dl><div><dt>${c.labels[0]}</dt><dd>${rm(c.e)}</dd></div>${c.ready?`<div><dt>${c.labels[1]}</dt><dd>${rm(c.q)}</dd></div><div><dt>Lebihan</dt><dd>${rm(c.x)}</dd></div><div><dt>Peratus lebihan</dt><dd>${pc(c.x,c.e)}</dd></div>`:''}</dl>${c.ready&&c.x>0?`<div class="bar" aria-hidden="true"><i style="width:${c.e/c.q*100}%"></i><i style="width:${c.x/c.q*100}%"></i></div>`:''}${c.ready&&c.x<=0?'<p class="note ok">Kadar ini masih dalam kelayakan. Semak sama ada permohonan lebih kadar benar-benar diperlukan.</p>':''}${who?`<p style="margin-top:12px"><b>Pelulus: ${who==='B'?'Bendahari':'Naib Canselor, dengan sokongan Bendahari'}</b><br>Lebihan keseluruhan ${who==='B'?'tidak melebihi':'melebihi'} ${f.had}%.</p>`:''}</div>`:'';
  $('notes').innerHTML=c.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('');
  if(f.id==='t4')MEALS.forEach(([,rows],i)=>{const g=foodSum(rows);$('g_'+i).textContent=g.q?rm(g.q):'';for(const [k,,rt] of rows){const s=S.food[k]||{},n=num(s.n),q=num(s.rate),x=n*(q-rt);$('o_'+k).textContent=n&&q?`${rm(n*q)}, ${x>0?'lebih '+rm(x):x<0?'kurang '+rm(-x):'ikut kadar'}`:''}});
  for(const x of fieldsOf(f)){const e=$('e_'+x[0]),el=$(x[0]);if(!e)continue;const m=touched.has(x[0])?problem(x):'';e.textContent=m;if(x[2]!=='checks'&&x[2]!=='food')el.setAttribute('aria-invalid',!!m);if(x[3].after)el.min=v(x[3].after);if(x[3].other)$('w_'+x[0]).hidden=!S[x[0]]?.[x[3].other[0]]}
@@ -379,8 +383,8 @@ function foodTable(){const line=(a,o,cl)=>`<tr class="${cl}"><td colspan="4">${a
 const sign=(two,h='Pengesahan Pemohon')=>`<section class="p-sec" style="break-inside:avoid"><h3 style="border-top:0">${h}</h3><div class="p-sign${two?' two':''}"><div>Tandatangan Pemohon</div><div>Tarikh</div>${two?'':'<div>Cop</div>'}</div></section>`;
 const opt=a=>`<div class="opts">${a.map(o=>`<span>${tb()}${o}</span>`).join('')}</div>`, ln=n=>'<div class="ln"></div>'.repeat(n), sg='<div class="sg"><div><small>Tandatangan &amp; Cap</small></div><div><small>Tarikh</small></div></div>';
 const box=(h,o)=>`<div class="p-b"><h4>${h}</h4><div class="in">${o?opt(o):''}<small>Ulasan</small>${ln(o?1:2)}<div style="flex:1"></div>${sg}</div></div>`;
-function approvals(f){if(!f.app)return'';const h='<h2>C. Sokongan dan Kelulusan</h2>';
- if(f.app==='std')return`<section class="p-sec" style="break-inside:avoid">${h}<div class="p-app">${box('Disokong oleh Ketua PTj / Pentadbiran Kewangan PTj')}${box('Ulasan Zon Kewangan')}${box('Sokongan Bendahari',['Disokong','Tidak Disokong'])}${box('Kelulusan Naib Canselor',['Diluluskan','Tidak Diluluskan'])}</div></section>`;
+function approvals(f,c){if(!f.app)return'';const h='<h2>C. Sokongan dan Kelulusan</h2>';
+ if(f.app==='std')return`<section class="p-sec" style="break-inside:avoid">${h}<div class="p-app">${box('Disokong oleh Ketua PTj / Pentadbiran Kewangan PTj')}${box('Ulasan Zon Kewangan')}${pelulus(f,c)==='B'?box('Kelulusan Bendahari',['Diluluskan','Tidak Diluluskan']).replace('class="p-b"','class="p-b" style="grid-column:1/-1"'):box('Sokongan Bendahari',['Disokong','Tidak Disokong'])+box('Kelulusan Naib Canselor',['Diluluskan','Tidak Diluluskan'])}</div></section>`;
  const am=(l,a)=>`<p><b>${l}</b>${a.map(x=>`<span>${tb()}RM${x}</span>`).join('')}</p>`;
  return`<section class="p-sec">${h}<div class="p-app one"><div class="p-b"><h4>Sokongan dan Pengesahan Ketua Pusat Tanggungjawab</h4><div class="in"><div><small>Keputusan</small><div style="height:1.4mm"></div>${opt(['Disokong','Tidak Disokong'])}${sg}</div><div><small>Ulasan</small>${ln(3)}</div></div></div>
  <div class="p-b"><h4>Kelulusan Naib Canselor</h4><div class="in"><div class="nc">${opt(['Diluluskan'])}${am('a) Pembelian',[750,375])}${am('b) Caj bulanan',[150,100,50])}<div class="o"><b>c) Lain-lain (sila nyatakan)</b>${ln(1)}</div><div style="height:3mm"></div>${opt(['Tidak Diluluskan'])}</div><div><small>Ulasan</small>${ln(2)}<div style="height:2mm"></div>${sg}</div></div></div></div></section>`}
@@ -391,7 +395,7 @@ function paper(f,c){const logo=document.querySelector('.top img').src;
  return`<div class="p-head"><img src="${logo}" alt=""><div><h1>Universiti Teknikal Malaysia Melaka</h1><p>${f.title}<br>${f.cat}</p></div></div>
  <section class="p-sec"><h2>A. Maklumat Pemohon</h2>${grid(f.person,c)}</section>
  <section class="p-sec"><h2>${f.app?'B. Maklumat Permohonan':'B. Butiran Tuntutan'}</h2>${f.secs.map(([h,x])=>{const only=x!=='food'&&x.length===1&&x[0][2]!=='checks';return(only?'':`<h3>${h}</h3>`)+(x==='food'?foodTable():x[0][2]==='checks'?checks(x[0],h!=='Sebab Permohonan')+(x.length>1?`<div style="border-top:.2mm solid #cdd4e5">${grid(x.slice(1),c)}</div>`:''):(only?'<div style="border-top:.2mm solid #b5bfd8"></div>':'')+grid(x,c))}).join('')}</section>
- ${sign(f.two)}${approvals(f)}${f.id==='t10'?manual():''}`}
+ ${sign(f.two)}${approvals(f,c)}${f.id==='t10'?manual():''}`}
 
 /* ===================== TINDAKAN ===================== */
 const dlg=$('dlg');
