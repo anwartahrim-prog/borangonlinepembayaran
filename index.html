@@ -145,8 +145,8 @@ dialog .row{margin-top:18px;justify-content:flex-end}
 /* ===== Dokumen A4 (pratonton dan cetakan) ===== */
 .paper{font:9pt/1.3 Arial,Helvetica,sans-serif;color:#111;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .paper *{font-family:Arial,Helvetica,sans-serif}
-.p-head{display:grid;grid-template-columns:36mm 1fr;gap:5mm;align-items:center;border-bottom:.7mm solid #1d3a8a;padding-bottom:3mm}
-.p-head img{width:36mm;display:block}
+.p-head{display:grid;grid-template-columns:34mm 1fr;gap:5mm;align-items:center;border-bottom:.7mm solid #1d3a8a;padding-bottom:2.2mm}
+.p-head img{width:34mm;display:block}
 .p-head h1{font-size:12.5pt;line-height:1.2;color:#1d3a8a}
 .p-head p{font-size:9.5pt;font-weight:700;line-height:1.3;margin-top:1mm}
 .p-sec{margin-top:2.1mm;border:.25mm solid #8b99bd;border-radius:1.2mm;overflow:hidden}
@@ -160,6 +160,13 @@ dialog .row{margin-top:18px;justify-content:flex-end}
 .p-f b{display:block;font-size:6.6pt;line-height:1.25;color:#4a5575;font-weight:700}
 .p-f span{display:block;font-size:9pt;line-height:1.3;overflow-wrap:anywhere;white-space:pre-line}
 .p-f.hi{background:#fff4de}.p-f.hi span{font-weight:700}.p-f.hi.dk{background:#e3f4ec}
+.p-f.cmp,.p-t .tot td.cmp{background:#fff3a6;outline:.45mm solid #1f3a8a;outline-offset:-.45mm}.p-f.cmp span{font-weight:700}
+.c1::before,.c2::before,.p-f.cmp1 b::before,.p-f.cmp2 b::before,.p-t td.cmp1::before,.p-t td.cmp2::before{content:"1";display:inline-block;box-sizing:border-box;width:1.45em;height:1.45em;line-height:1.25em;border:.1em solid #1f3a8a;border-radius:50%;background:#fff;color:#1f3a8a;font-size:.95em;font-weight:700;text-align:center;margin-right:.4em}
+.c2::before,.p-f.cmp2 b::before,.p-t td.cmp2::before{content:"2"}
+.p-cmp{display:flex;align-items:center;justify-content:space-between;gap:3mm;padding:.6mm 2.5mm;border-top:.2mm solid #b5bfd8;font-size:8.4pt;line-height:1.35;break-inside:avoid}
+.p-cmp strong{flex:none;border:.45mm solid #1f3a8a;border-radius:1mm;padding:.1mm 2.5mm;color:#1f3a8a;font-size:8.6pt}
+.p-cmp+h3{border-top:.2mm solid #b5bfd8}
+.res .cmpline{margin:12px 0 0;padding-top:10px;border-top:1px solid #b5bfd8;line-height:1.6}
 .p-f.area{min-height:15mm;break-inside:auto}
 .p-c{padding:1.8mm 2.5mm}
 .p-c p{display:flex;gap:2mm;font-size:8.6pt;line-height:1.3;margin:0 0 1.3mm}
@@ -179,19 +186,19 @@ dialog .row{margin-top:18px;justify-content:flex-end}
 .p-t tr{break-inside:avoid}
 .p-sign{display:grid;grid-template-columns:1.25fr .7fr 1fr;break-inside:avoid}
 .p-sign.two{grid-template-columns:1.6fr 1fr}
-.p-sign div{height:16.5mm;padding:1.2mm 2.5mm;border-right:.2mm solid #cdd4e5;font-size:6.6pt;font-weight:700;color:#4a5575}
+.p-sign div{height:15.5mm;padding:1.2mm 2.5mm;border-right:.2mm solid #cdd4e5;font-size:6.6pt;font-weight:700;color:#4a5575}
 .p-sign div:last-child{border-right:0}
-.p-app{display:grid;grid-template-columns:1fr 1fr;gap:2mm;padding:2mm}
+.p-app{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm;padding:1.6mm}
 .p-app.one{grid-template-columns:1fr;gap:2.4mm}
 .p-b{border:.25mm solid #8b99bd;border-radius:1mm;break-inside:avoid;display:flex;flex-direction:column;font-size:7.6pt}
 .p-b h4{margin:0;background:#e6ebf8;color:#132a68;font-size:7.6pt;line-height:1.25;padding:1.2mm 2mm;border-bottom:.2mm solid #b5bfd8}
-.p-b .in{padding:1.6mm 2mm;display:flex;flex-direction:column;flex:1}
+.p-b .in{padding:1.2mm 2mm;display:flex;flex-direction:column;flex:1}
 .p-b small{font-size:6.6pt;font-weight:700;color:#4a5575}
 .opts{display:flex;flex-wrap:wrap;gap:1mm 6mm;margin-bottom:1.6mm;font-weight:700}
 .opts span{display:inline-flex;gap:1.6mm;align-items:center}
-.ln{border-bottom:.2mm solid #8a8a8a;height:6mm}
+.ln{border-bottom:.2mm solid #8a8a8a;height:5.5mm}
 .sg{display:grid;grid-template-columns:1.6fr 1fr;gap:3mm;margin-top:1.8mm}
-.sg div{height:14mm;border-bottom:.2mm solid #8a8a8a}
+.sg div{height:12.8mm;border-bottom:.2mm solid #8a8a8a}
 .p-app.one .in{display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm;padding:2.4mm 2.5mm}
 .p-app.one .ln{height:8.5mm}.p-app.one .sg div{height:19mm}
 .nc p{display:grid;grid-template-columns:27mm repeat(3,auto) 1fr;gap:3mm;align-items:center;font-size:8pt;margin:0 0 1.8mm 5mm}
@@ -465,7 +472,7 @@ function openForm(f,review){
  refresh();fit()}
 
 function refresh(){const f=cur;if(!f)return;const c=calc(f.id),r=$('res'),who=pelulus(f,c),hh=f.id==='t2'&&c.x>0?hadHotel():null;
- if(r)r.innerHTML=(c.e||c.ready)?`<div class="res"><dl><div><dt>${c.labels[0]}</dt><dd>${rm(c.e)}</dd></div>${c.ready?`<div><dt>${c.labels[1]}</dt><dd>${rm(c.q)}</dd></div><div><dt>${dalam(c)?'Dalam Kadar dengan lebihan sebanyak':'Lebih Kadar'}</dt><dd>${rm(Math.abs(c.x))}</dd></div><div><dt>${dalam(c)?'Peratus lebihan dalam kadar':'Peratus Lebih Kadar'}</dt><dd>${pc(Math.abs(c.x),c.e)}</dd></div>`:''}</dl>${c.ready&&!dalam(c)?`<div class="bar" aria-hidden="true"><i style="width:${c.e/c.q*100}%"></i><i style="width:${c.x/c.q*100}%"></i></div>`:''}${dalam(c)?'<p class="note ok">Kadar ini masih dalam kelayakan. Semak sama ada permohonan lebih kadar benar-benar diperlukan.</p>':''}${hh?`<p style="margin-top:12px"><b>Pelulus: Naib Canselor, dengan sokongan Bendahari</b><br>Had ${hh.had}%, iaitu sehingga ${rm(hh.max)} semalam.</p>${hh.over?`<p class="note">Caj ini melebihi had yang boleh diluluskan Naib Canselor.</p>`:''}`:''}${c.who?`<p style="margin-top:12px"><b>Pelulus: ${WHO[c.who][0]}</b><br>${WHO[c.who][1]}</p>`:''}${who&&f.had?`<p style="margin-top:12px"><b>Pelulus: ${who==='B'?'Bendahari':'Naib Canselor, dengan sokongan Bendahari'}</b><br>Lebihan keseluruhan ${who==='B'?'tidak melebihi':'melebihi'} ${f.had}%.</p>`:''}</div>`:'';
+ if(r)r.innerHTML=(c.e||c.ready)?`<div class="res"><dl><div><dt${c.ready?' class="c1"':''}>${c.labels[0]}</dt><dd>${rm(c.e)}</dd></div>${c.ready?`<div><dt class="c2">${c.labels[1]}</dt><dd>${rm(c.q)}</dd></div><div><dt>${dalam(c)?'Dalam Kadar dengan lebihan sebanyak':'Lebih Kadar'}</dt><dd>${rm(Math.abs(c.x))}</dd></div><div><dt>${dalam(c)?'Peratus lebihan dalam kadar':'Peratus Lebih Kadar'}</dt><dd>${pc(Math.abs(c.x),c.e)}</dd></div>`:''}</dl>${c.ready?`<p class="cmpline">${banding(c)}, maka <b>${dalam(c)?'Dalam Kadar':'Lebih Kadar'}</b>.</p>`:''}${c.ready&&!dalam(c)?`<div class="bar" aria-hidden="true"><i style="width:${c.e/c.q*100}%"></i><i style="width:${c.x/c.q*100}%"></i></div>`:''}${dalam(c)?'<p class="note ok">Kadar ini masih dalam kelayakan. Semak sama ada permohonan lebih kadar benar-benar diperlukan.</p>':''}${hh?`<p style="margin-top:12px"><b>Pelulus: Naib Canselor, dengan sokongan Bendahari</b><br>Had ${hh.had}%, iaitu sehingga ${rm(hh.max)} semalam.</p>${hh.over?`<p class="note">Caj ini melebihi had yang boleh diluluskan Naib Canselor.</p>`:''}`:''}${c.who?`<p style="margin-top:12px"><b>Pelulus: ${WHO[c.who][0]}</b><br>${WHO[c.who][1]}</p>`:''}${who&&f.had?`<p style="margin-top:12px"><b>Pelulus: ${who==='B'?'Bendahari':'Naib Canselor, dengan sokongan Bendahari'}</b><br>Lebihan keseluruhan ${who==='B'?'tidak melebihi':'melebihi'} ${f.had}%.</p>`:''}</div>`:'';
  $('notes').innerHTML=c.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('');
  if(f.id==='t4')MEALS.forEach(([,rows],i)=>{const g=foodSum(rows);$('g_'+i).textContent=g.q?rm(g.q):'';for(const [k,,rt] of rows){const s=S.food[k]||{},n=num(s.n),q=num(s.rate),x=n*(q-rt);$('o_'+k).textContent=n&&q?`${rm(n*q)}, ${x>0?'lebih '+rm(x):x<0?'kurang '+rm(-x):'ikut kadar'}`:''}});
  for(const x of fieldsOf(f)){const e=$('e_'+x[0]),el=$(x[0]);if(!e)continue;const m=touched.has(x[0])?problem(x):'';e.textContent=m;if(!['checks','food','cust'].includes(x[2]))el.setAttribute('aria-invalid',!!m);if(x[3].after)el.min=v(x[3].after);if(x[3].other)$('w_'+x[0]).hidden=!S[x[0]]?.[x[3].other[0]]}
@@ -484,11 +491,16 @@ const XL=/^(hotelExcess|spExcess|otExcess|pkDiff)$/,XP=/^(hotelPct|spPct|otPct|p
 const dalam=c=>!!c.ready&&cents(c.x)<=0;
 const dalamTeks=c=>cents(c.x)?'Dengan lebihan sebanyak '+rm(Math.abs(c.x)).replace(' ','\u00a0'):'Sama dengan kelayakan';
 const cell=(f,c,blank)=>{const d=!blank&&dalam(c);return d&&XL.test(f[0])?['Dalam Kadar',dalamTeks(c)]:[d&&XP.test(f[0])?'Peratus Lebihan Dalam Kadar (%)':f[1],blank?'':show(f,c)]};
+/* Dua jumlah yang dibandingkan untuk menentukan Lebih Kadar atau Dalam Kadar: 1 = kelayakan, 2 = dipohon. */
+const C1=/^(hotelEnt|spEligible|otExisting|pkElig)$/,C2=/^(hotelCharge|spRequested|otRequested|pkNet)$/;
+const cmpCls=(id,c,blank)=>blank||!c.ready?'':C1.test(id)?' cmp cmp1':C2.test(id)?' cmp cmp2':'';
+const banding=c=>{const d=cents(c.x),n=x=>rm(x).replace(' ','\u00a0');return`<span class="c2">${c.labels[1]} <b>${n(c.q)}</b></span> ${d>0?'melebihi':d?'lebih rendah daripada':'sama dengan'} <span class="c1">${c.labels[0]} <b>${n(c.e)}</b></span>`};
+const jalur=c=>c.ready?`<div class="p-cmp"><div>${banding(c)}</div><strong>${dalam(c)?'Dalam Kadar':'Lebih Kadar'}</strong></div>`:'';
 function grid(fs,c,blank){const rows=[[]];let u=0;for(const f of fs){const w=f[3].w||3;if(u+w>6){rows.push([]);u=0}rows.at(-1).push([f,w]);u+=w}
- return rows.map((r,ri)=>`<div class="p-g" style="grid-template-columns:${r.map(x=>`minmax(0,${x[1]}fr)`).join(' ')}">${r.map(([f],i)=>{const [lb,tx]=cell(f,c,blank);return`<div class="p-f${i===r.length-1?' r':''}${ri===rows.length-1?' b':''}${f[3].hi?' hi':''}${!blank&&dalam(c)&&(XL.test(f[0])||XP.test(f[0]))?' dk':''}${f[2]==='area'?' area':''}"><b>${esc(lb)}</b><span>${esc(tx)}</span></div>`}).join('')}</div>`).join('')}
+ return rows.map((r,ri)=>`<div class="p-g" style="grid-template-columns:${r.map(x=>`minmax(0,${x[1]}fr)`).join(' ')}">${r.map(([f],i)=>{const [lb,tx]=cell(f,c,blank);return`<div class="p-f${i===r.length-1?' r':''}${ri===rows.length-1?' b':''}${f[3].hi?' hi':''}${cmpCls(f[0],c,blank)}${!blank&&dalam(c)&&(XL.test(f[0])||XP.test(f[0]))?' dk':''}${f[2]==='area'?' area':''}"><b>${esc(lb)}</b><span>${esc(tx)}</span></div>`}).join('')}</div>`).join('')}
 function checks([id,l,,p],lead){const a=S[id]||[];return`<div class="p-c">${lead?`<p><b>${esc(l)}</b></p>`:''}${p.o.map((o,i)=>`<p>${tb(a[i])}<span>${esc(o)}</span></p>${p.other?.[0]===i&&a[i]&&v(p.other[1])?`<u>${esc(v(p.other[1]))}</u>`:''}`).join('')}</div>`}
 const lebih=o=>`<td>${cents(o.x)<0?'Dalam kadar<br>':''}${rm(Math.abs(o.x))}</td><td>${pc(Math.abs(o.x),o.e)||'–'}</td>`;
-function foodTable(){const line=(a,o,cl)=>`<tr class="${cl}"><td colspan="4">${a}</td><td>${rm(o.e)}</td><td>${rm(o.q)}</td>${lebih(o)}</tr>`;
+function foodTable(c){const line=(a,o,cl)=>{const k=n=>cl==='tot'&&c.ready?` class="cmp cmp${n}"`:'';return`<tr class="${cl}"><td colspan="4">${a}</td><td${k(1)}>${rm(o.e)}</td><td${k(2)}>${rm(o.q)}</td>${lebih(o)}</tr>`};
  const gs=MEALS.map(([n,r])=>[n,r.filter(x=>filled(x[0]))]).filter(g=>g[1].length),cs=gs.filter(g=>/^C/.test(g[0]));
  const body=gs.map(([n,r])=>`<tr class="gr"><td colspan="8">${esc(n)}</td></tr>`+r.map(([k,l,rt])=>{const s=S.food[k],o=foodSum([[k,l,rt]]);return`<tr><td>${l}</td><td>${rm(rt)}</td><td>${num(s.n)||''}</td><td>${num(s.rate)?rm(num(s.rate)):''}</td><td>${rm(o.e)}</td><td>${rm(o.q)}</td>${lebih(o)}</tr>`}).join('')+(r.length>1&&gs.length>1?line('Jumlah '+n.split('.')[0],foodSum(r),'sub'):'')).join('');
  return`<table class="p-t"><thead><tr><th>Jenis Hidangan</th><th>Kadar Rasmi Seorang</th><th>Bil. Peserta</th><th>Kadar Dimohon Seorang</th><th>Jumlah Kelayakan</th><th>Jumlah Dimohon</th><th>Lebih Kadar</th><th>Lebih Kadar (%)</th></tr></thead><tbody>${body}${cs.length>1?line('Jumlah Kategori C',foodSum(cs.flatMap(g=>g[1])),'sub'):''}${line('Jumlah Keseluruhan',foodSum(MEALS.flatMap(m=>m[1])),'tot')}</tbody></table>`}
@@ -507,7 +519,7 @@ const AKUAN='<section class="p-sec" style="break-inside:avoid"><h3>Perakuan oleh
 function paper(f,c){const logo=document.querySelector('.top img').src;
  return`<div class="p-head"><img src="${logo}" alt=""><div><h1>Universiti Teknikal Malaysia Melaka</h1><p>${f.title}<br>${f.cat}</p></div></div>
  <section class="p-sec"><h2>A. Maklumat Pemohon</h2>${grid(f.person,c)}</section>
- <section class="p-sec"><h2>${f.app?'B. Maklumat Permohonan':'B. Butiran Tuntutan'}</h2>${f.secs.map(([h,x])=>{if(CUST[x])return`<h3>${h}</h3>${CUST[x].paper()}`;const only=x!=='food'&&x.length===1&&x[0][2]!=='checks';return(only?'':`<h3>${h}</h3>`)+(x==='food'?foodTable():x[0][2]==='checks'?checks(x[0],h!=='Sebab Permohonan')+(x.length>1?`<div style="border-top:.2mm solid #cdd4e5">${grid(x.slice(1),c)}</div>`:''):(only?'<div style="border-top:.2mm solid #b5bfd8"></div>':'')+grid(x,c))}).join('')}</section>
+ <section class="p-sec"><h2>${f.app?'B. Maklumat Permohonan':'B. Butiran Tuntutan'}</h2>${f.secs.map(([h,x])=>{if(CUST[x])return`<h3>${h}</h3>${CUST[x].paper()}`;const only=x!=='food'&&x.length===1&&x[0][2]!=='checks';return(only?'':`<h3>${h}</h3>`)+(x==='food'?foodTable(c)+jalur(c):x[0][2]==='checks'?checks(x[0],h!=='Sebab Permohonan')+(x.length>1?`<div style="border-top:.2mm solid #cdd4e5">${grid(x.slice(1),c)}</div>`:''):(only?'<div style="border-top:.2mm solid #b5bfd8"></div>':'')+grid(x,c)+(x.some(y=>XL.test(y[0]))?jalur(c):''))}).join('')}</section>
  ${f.akuan?AKUAN:''}${sign(f.two)}${approvals(f,c)}${f.id==='t10'?manual():''}`}
 
 /* ===================== TINDAKAN ===================== */
