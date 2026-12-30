@@ -132,10 +132,40 @@ fieldset{border:0;margin:0;padding:0}
 }
 @media(max-width:1079.9px){
  body:not(.review) .side{display:none}
- body.review .main{display:none}
- body.review .goreview{display:none}
  body.review .goprint{display:inline-flex}
 }
+.goprint.mati,.goprint.mati:hover{background:#e3e6ee;border-color:#c9cfde;color:#5a6178}
+body:not(.review) .side .back,body:not(.review) .semak{display:none}
+/* Paparan semakan: dokumen besar, memenuhi skrin */
+@media screen{
+ body.review .main,body.review .goreview{display:none}
+ body.review .work{grid-template-columns:minmax(0,1fr)}
+ body.review .side{position:static;max-height:none;overflow:visible;width:100%;max-width:1120px;margin:0 auto}
+ .semak{border-radius:12px;padding:14px 16px;margin:4px 0 18px;background:var(--okbg);color:var(--ok)}
+ .semak.x{background:var(--warnbg);color:var(--warn)}
+ .semak p{margin:4px 0 0}
+ .semak div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ .semak button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #d9b98a;background:#fff;color:var(--ink);font-weight:600;text-align:left}
+ body.review .paper .kos{background:#fdeceb;box-shadow:inset 0 0 0 .4mm var(--bad)}
+ body.review .paper .kos span:empty::after{content:"Belum diisi";color:var(--bad);font-weight:700;text-transform:none}
+}
+/* Telefon: dokumen disusun semula dalam satu lajur dengan tulisan besar */
+@media screen and (max-width:759.9px){
+ body.review .fit{height:auto!important;overflow:visible}
+ body.review .paper{width:auto;min-height:0;padding:14px 10px;transform:none!important;zoom:1.5}
+ body.review .paper .p-head,body.review .paper .p-head.sgh1{grid-template-columns:1fr;gap:2mm}
+ body.review .paper .nop{position:static;text-align:left}
+ body.review .paper .p-g{grid-template-columns:1fr!important}
+ body.review .paper .p-f{border-right:0;border-bottom:.2mm solid #cdd4e5}
+ body.review .paper .p-f b,body.review .paper .p-b small,body.review .paper .p-sign div{font-size:7.4pt}
+ body.review .paper .p-t{display:block;overflow-x:auto}
+ body.review .paper .p-app,body.review .paper .p-app.one .in,body.review .paper .p-sign,body.review .paper .p-sign.two{grid-template-columns:1fr}
+ body.review .paper .p-app>.p-b{grid-column:1!important}
+ body.review .paper .p-sign div{border-right:0;border-bottom:.2mm solid #cdd4e5}
+ body.review .paper .p-cmp,body.review .paper .p-jum{flex-wrap:wrap}
+ body.review .paper .nc p{display:flex;flex-wrap:wrap;margin-left:0}body.review .paper .nc .o{margin-left:0}
+}
+@media(max-width:639.9px){.dock .wrap{flex-wrap:wrap;gap:8px 10px}.dock .prog{flex:1 0 100%}.dock .prog div{max-width:none}.dock .btn{flex:1;padding-left:10px;padding-right:10px}.work{padding-bottom:170px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 dialog{border:0;border-radius:14px;padding:22px;width:min(480px,calc(100vw - 32px));color:inherit;box-shadow:0 20px 60px #0006}
@@ -230,7 +260,9 @@ dialog .row{margin-top:18px;justify-content:flex-end}
  .fit{height:auto!important;overflow:visible}
  .paper{width:auto;min-height:0;padding:0;box-shadow:none;transform:none!important}
  .p-break{border:0;padding:0;margin:0}
- body.sekat .paper>*{display:none}body.sekat .paper::before{content:"Borang ini belum boleh dicetak kerana belum cukup 24 bulan dari tarikh kelulusan terakhir.";font-size:12pt}
+ .semak{display:none!important}
+ body.belum .paper>*{display:none}body.belum .paper::before{content:"Borang ini belum lengkap dan tidak boleh dicetak. Lengkapkan semua medan wajib dahulu.";font-size:12pt;text-transform:none}
+ body.sekat .paper>*{display:none}body.sekat .paper::before{content:"Borang ini belum boleh dicetak kerana belum cukup 24 bulan dari tarikh kelulusan terakhir.";font-size:12pt;text-transform:none}
 }
 </style>
 <style id="nop"></style>
@@ -598,8 +630,8 @@ function openForm(f,review){
   <section class="sec"><h2>${f.id==='t12'?URU:'Maklumat Pemohon'}</h2>${f.id==='t12'?'<h3 class="sgh">Pemohon (yang mengisi borang)</h3>':''}${first?'<p class="lead">Diisi daripada maklumat yang disimpan. Semak jika ada perubahan.</p>':''}<div class="g">${(f.id==='t12'?f.person.slice(0,4):f.person).map(fld).join('')}</div>${f.id==='t12'?`<h3 class="sgh">Urusetia / Penganjur</h3><label class="ck"><input type="checkbox" id="uruSama"${uruSama()?' checked':''}><span>Sama seperti pemohon</span></label><div class="g">${f.person.slice(4).map(fld).join('')}</div>`:''}</section>
   ${f.secs.map(([h,x],i)=>{h=tajuk(h);if(CUST[x])return`<section class="sec" id="sec_${x}"><h2>${h}</h2><div id="${x}" tabindex="-1"></div><div id="i_${x}"></div><div class="err" id="e_${x}"></div></section>`;const c=x==='food'||x.some(y=>y[2]==='calc'&&y[3].hi);return`<section class="sec" id="sec_${i}"><h2>${h}</h2>${x==='food'?foodUI():`<div class="g">${x.map(fld).join('')}</div>`}${c?'<div id="res" aria-live="polite"></div>':''}</section>`}).join('')}
   <div id="notes"></div><div class="row" style="margin-top:18px"><button class="btn alt danger" data-do="clear">Kosongkan borang ini</button></div></main>
-  <aside class="side" aria-label="Pratonton cetakan"><a class="back sm" href="#${f.slug}">‹ Kembali mengisi</a><h2>Pratonton cetakan</h2><div class="fit" id="fit"><div class="paper" id="paper"></div></div></aside></div>
-  <div class="dock"><div class="wrap"><div class="prog"><span id="pt"></span><div><i id="pb"></i></div></div><a class="btn sm goreview" href="#${f.slug}-semak">Semak borang</a><button class="btn ${'lg'} goprint" data-do="print">Cetak / Simpan PDF</button></div></div>`}
+  <aside class="side" aria-label="Pratonton cetakan"><a class="back" href="#${f.slug}">‹ Kembali mengisi</a><h2>Pratonton cetakan</h2><div class="semak" id="semak"></div><div class="fit" id="fit"><div class="paper" id="paper"></div></div></aside></div>
+  <div class="dock"><div class="wrap"><div class="prog"><span id="pt"></span><div><i id="pb"></i></div></div><button class="btn alt" data-do="simpan">Simpan draf</button><a class="btn alt goreview" href="#${f.slug}-semak">Semak borang</a><button class="btn ${'lg'} goprint" data-do="print">Cetak / Simpan PDF</button></div></div>`}
  if(!same&&(f.id==='t11'||f.id==='t12'))drawPk();
  refresh();fit()}
 
@@ -615,8 +647,13 @@ function refresh(){const f=cur;if(!f)return;const c=calc(f.id),r=$('res'),who=pe
  if(f.id==='t12')liveSg();
  if(f.id==='t11')livePk();
  const s=status(f);$('pt').textContent=s.missing.length?`${s.done} daripada ${s.total} medan wajib lengkap`:'Lengkap, sedia dicetak';$('pb').style.width=s.done/s.total*100+'%';
+ const kurang=s.missing.length>0;document.body.classList.toggle('belum',kurang);
+ const gp=document.querySelector('.goprint'),sm=$('semak');gp.classList.toggle('mati',kurang||!!t24?.sekat);
+ sm.className='semak'+(kurang||t24?.sekat?' x':'');
+ sm.innerHTML=kurang?`<b>Belum boleh dicetak. ${s.missing.length} perkara perlu dilengkapkan.</b><p>Tekan nama medan untuk terus mengisinya.</p><div>${s.missing.map(x=>`<button data-do="pergi" data-id="${x[0]}">${esc(namaMedan(x))}</button>`).join('')}</div>`:'<b>Borang lengkap.</b><p>Semak semua maklumat di bawah, kemudian tekan Cetak / Simpan PDF.</p>';
  $('paper').innerHTML=paper(f,c);capMasa();fit()}
-function fit(){const p=$('paper'),b=$('fit');if(!p||!b||!b.clientWidth)return;const k=Math.min(1,b.clientWidth/p.offsetWidth);p.style.transform=`scale(${k})`;b.style.height=p.offsetHeight*k+'px'}
+const namaMedan=x=>x[1].replace(/:$/,'');
+function fit(){const p=$('paper'),b=$('fit');if(!p||!b||!b.clientWidth)return;const rev=document.body.classList.contains('review');if(rev&&matchMedia('(max-width:759.9px)').matches){p.style.transform='';b.style.height='';return}const k=Math.min(rev?1.45:1,b.clientWidth/p.offsetWidth);p.style.transform=`scale(${k})`;b.style.height=p.offsetHeight*k+'px'}
 addEventListener('resize',fit);
 
 /* ===================== DOKUMEN CETAKAN ===================== */
@@ -640,9 +677,12 @@ const C1=/^(hotelEnt|spEligible|otExisting|pkElig)$/,C2=/^(hotelCharge|spRequest
 const cmpCls=(id,c,blank)=>blank||!c.ready?'':C1.test(id)?' cmp cmp1':C2.test(id)?' cmp cmp2':'';
 const banding=c=>{const d=cents(c.x),n=x=>rm(x).replace(' ','\u00a0');return`<span class="c2">${c.labels[1]} <b>${n(c.q)}</b></span> ${d>0?'melebihi':d?'lebih rendah daripada':'sama dengan'} <span class="c1">${c.labels[0]} <b>${n(c.e)}</b></span>`};
 const jalur=c=>c.ready?`<div class="p-cmp"><div>${banding(c)}</div><strong>${dalam(c)?'Dalam Kadar':'Lebih Kadar'}</strong></div>`:'';
+/* Borang tuntutan kosong diisi dengan tangan, jadi medannya tidak ditanda sebagai belum lengkap. */
+let manual=false;
+const kos=(f,blank)=>!manual&&!blank&&f[2]!=='calc'&&problem(f)?' kos':'';
 function grid(fs,c,blank){const rows=[[]];let u=0;for(const f of fs){const w=f[3].w||3;if(u+w>6){rows.push([]);u=0}rows.at(-1).push([f,w]);u+=w}
- return rows.map((r,ri)=>`<div class="p-g" style="grid-template-columns:${r.map(x=>`minmax(0,${x[1]}fr)`).join(' ')}">${r.map(([f],i)=>{const [lb,tx]=cell(f,c,blank);return`<div class="p-f${i===r.length-1?' r':''}${ri===rows.length-1?' b':''}${f[3].hi?' hi':''}${cmpCls(f[0],c,blank)}${!blank&&dalam(c)&&(XL.test(f[0])||XP.test(f[0]))?' dk':''}${f[2]==='area'?' area':''}"><b>${esc(lb)}</b><span>${esc(tx)}</span></div>`}).join('')}</div>`).join('')}
-function checks([id,l,,p],lead,man){const a=S[id]||[];return`<div class="p-c">${lead?`<p><b>${esc(l)}</b></p>`:''}${p.o.map((o,i)=>p.off?.includes(i)?'':`<p>${tb(a[i])}<span>${esc(o)}${p.ekor?.()||''}</span></p>${p.other?.[0]===i&&a[i]&&v(p.other[1])?`<u>${esc(v(p.other[1]))}</u>`:''}${man&&p.other?.[0]===i?ln(1):''}`).join('')}</div>`}
+ return rows.map((r,ri)=>`<div class="p-g" style="grid-template-columns:${r.map(x=>`minmax(0,${x[1]}fr)`).join(' ')}">${r.map(([f],i)=>{const [lb,tx]=cell(f,c,blank);return`<div class="p-f${i===r.length-1?' r':''}${ri===rows.length-1?' b':''}${f[3].hi?' hi':''}${cmpCls(f[0],c,blank)}${!blank&&dalam(c)&&(XL.test(f[0])||XP.test(f[0]))?' dk':''}${f[2]==='area'?' area':''}${kos(f,blank)}"><b>${esc(lb)}</b><span>${esc(tx)}</span></div>`}).join('')}</div>`).join('')}
+function checks(x,lead,man){const [id,l,,p]=x,a=S[id]||[];return`<div class="p-c${kos(x,man)}">${lead?`<p><b>${esc(l)}</b></p>`:''}${p.o.map((o,i)=>p.off?.includes(i)?'':`<p>${tb(a[i])}<span>${esc(o)}${p.ekor?.()||''}</span></p>${p.other?.[0]===i&&a[i]&&v(p.other[1])?`<u>${esc(v(p.other[1]))}</u>`:''}${man&&p.other?.[0]===i?ln(1):''}`).join('')}</div>`}
 const lebih=o=>`<td>${cents(o.x)<0?'Dalam kadar<br>':''}${rm(Math.abs(o.x))}</td><td>${pc(Math.abs(o.x),o.e)||'–'}</td>`;
 function foodTable(c){const line=(a,o,cl)=>{const k=n=>cl==='tot'&&c.ready?` class="cmp cmp${n}"`:'';return`<tr class="${cl}"><td colspan="4">${a}</td><td${k(1)}>${rm(o.e)}</td><td${k(2)}>${rm(o.q)}</td>${lebih(o)}</tr>`};
  const gs=MEALS.map(([n,r])=>[n,r.filter(x=>filled(x[0]))]).filter(g=>g[1].length),cs=gs.filter(g=>/^C/.test(g[0]));
@@ -658,7 +698,7 @@ function approvals(f,c){if(!f.app)return'';const h='<h2>C. Sokongan dan Kelulusa
  return`<section class="p-sec">${h}<div class="p-app one"><div class="p-b"><h4>Sokongan dan Pengesahan Ketua Pusat Tanggungjawab</h4><div class="in"><div><small>Keputusan</small><div style="height:1.4mm"></div>${opt(['Disokong','Tidak Disokong'])}${tt}</div><div><small>Ulasan</small>${ln(3)}</div></div></div>
  <div class="p-b"><h4>Kelulusan Naib Canselor</h4><div class="in"><div class="nc">${opt(['Diluluskan'])}${am('a) Pembelian',[750,375])}${am('b) Caj bulanan',[150,100,50])}<div class="o"><b>c) Lain-lain (sila nyatakan)</b>${ln(1)}</div><div style="height:3mm"></div>${opt(['Tidak Diluluskan'])}</div><div><small>Ulasan</small>${ln(2)}<div style="height:2mm"></div>${tt}</div></div></div></div></section>`}
 /* Templat kosong untuk diisi dengan tangan: borang yang sama, dilukis tanpa sebarang data pengguna. */
-function kosong(id){const f=FORMS.find(x=>x.id===id),asal=S;S={food:{}};try{return`<div class="p-break man">${paper(f,calc(id),1)}</div>`}finally{S=asal}}
+function kosong(id){const f=FORMS.find(x=>x.id===id),asal=S;S={food:{}};manual=true;try{return`<div class="p-break man">${paper(f,calc(id),1)}</div>`}finally{S=asal;manual=false}}
 const AKUAN='<section class="p-sec" style="break-inside:avoid"><h3>Perakuan oleh Pemohon</h3><div class="p-c"><p>Saya mengaku bahawa semua maklumat yang dinyatakan adalah benar dan tepat serta permohonan ini mematuhi syarat, peraturan dan kadar kelayakan yang ditetapkan dalam PKPU Universiti yang sedang berkuat kuasa.</p><p>Saya bertanggungjawab untuk memaklumkan sebarang perubahan peserta, kelayakan atau kadar tuntutan dan memastikan tuntutan sentiasa mengikut kadar yang berkuat kuasa.</p></div></section>';
 const SGDOK=o=>[`Borang Bayaran Saguhati ${o} yang lengkap`,`Surat Jemputan / Arahan / Pelantikan ${o} daripada penganjur`,'Kertas kerja dan kelulusan penganjuran program termasuk tentatif program (disertakan oleh Penganjur)','Resit dan tiket yang diperlukan sekiranya membuat tuntutan perjalanan'];
 const sahkan=(h,a,o,t,x='')=>`<div class="p-b sah"><h4>${h}</h4><div class="in">${o}${a.length?`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${x}<div class="sg"><div><small>${t}</small></div><div><small>Tarikh</small></div></div></div></div>`;
@@ -686,8 +726,13 @@ function ask(title,body,btns){dlg.innerHTML=`<h2 id="dlgT">${title}</h2>${body}<
 function toast(t){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3500)}
 function doPrint(){const old=document.title;document.title=`${cur.fail||cur.name} ${v(cur.id==='t12'?'sgName':'applicant')}`.replace(/[\\/:*?"<>|]+/g,'-').trim();flush();addEventListener('afterprint',()=>{document.title=old},{once:true});window.print()}
 function tryPrint(){const f=cur,m=status(f).missing,t=tempoh24();if(t?.sekat)return ask('Belum layak memohon',`<p>${mesej24(t)}</p><p>Jika permohonan ini untuk caj bulanan sahaja, buang tanda pada Pembelian alat komunikasi mudah alih.</p>`,[['Kembali ke borang','']]);if(!m.length)return doPrint();
- ask(`${m.length} perkara perlu disemak`,`<ul>${m.map(x=>{const e=problem(x);return`<li><b>${esc(x[1].replace(/:$/,''))}</b>${e==='Medan ini belum diisi.'?'':': '+esc(e)}</li>`}).join('')}</ul><p>Medan kosong akan dicetak sebagai ruang untuk ditulis tangan.</p>`,[['Cetak juga','alt',doPrint],['Lengkapkan dahulu','',()=>{m.forEach(x=>touched.add(x[0]));const go=()=>{refresh();const e=$(m[0][0]);e.focus({preventScroll:true});e.scrollIntoView({block:'center'})};if(document.body.classList.contains('review')){addEventListener('hashchange',()=>setTimeout(go),{once:true});location.hash=f.slug}else go()}]])}
+ const semak=document.body.classList.contains('review');
+ ask('Borang belum boleh dicetak',`<p>${m.length} perkara perlu dilengkapkan dahulu:</p><ul>${m.map(x=>{const e=problem(x);return`<li><b>${esc(namaMedan(x))}</b>${e==='Medan ini belum diisi.'?'':': '+esc(e)}</li>`}).join('')}</ul><p>Draf disimpan pada peranti ini dan boleh disambung kemudian.</p>`,[...(semak?[]:[['Semak borang','alt',()=>{location.hash=f.slug+'-semak'}]]),['Lengkapkan dahulu','',()=>pergi(m[0][0])]])}
+function pergi(id){status(cur).missing.forEach(x=>touched.add(x[0]));const go=()=>{refresh();const e=$(id);e.focus({preventScroll:true});e.scrollIntoView({block:'center'})};
+ if(document.body.classList.contains('review')){addEventListener('hashchange',()=>setTimeout(go),{once:true});location.hash=cur.slug}else go()}
 const acts={print:tryPrint,
+ simpan(){flush();toast(canSave?'Draf disimpan pada peranti ini. Buka semula borang ini untuk menyambung.':'Draf tidak dapat disimpan pada peranti ini.')},
+ pergi(b){pergi(b.dataset.id)},
  backup(){flush();const a=document.createElement('a'),d=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`Sandaran_Borang_Kadar_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
  restore(){$('restore').click()},
  wipe(){ask('Padam semua data?','<p>Semua draf dan maklumat pemohon pada peranti ini akan dipadam dan tidak boleh dikembalikan.</p>',[['Batal','alt'],['Padam semua data','',()=>{S={food:{}};clearTimeout(timer);try{localStorage.removeItem(KEY)}catch(e){}$('saved').textContent='';home();toast('Semua data telah dipadam.')}]])},
