@@ -74,7 +74,7 @@ textarea{min-height:120px;resize:vertical;display:block}
 .err{color:var(--bad);font-size:14px;margin-top:4px}
 .count{font-size:14px;color:var(--soft);margin-top:4px;text-align:right}
 fieldset{border:0;margin:0;padding:0}
-#sgNota ol{margin:0;padding-left:22px;font-size:16px;line-height:1.55}#sgNota li+li{margin-top:8px}
+#sgSemak p{margin:0 0 8px}#sgSemak ul{margin:0;padding-left:22px;font-size:16px;line-height:1.55}#sgNota ol{margin:0;padding-left:22px;font-size:16px;line-height:1.55}#sgNota li+li{margin-top:8px}
 .p-nota{margin:0;padding:1.4mm 2.5mm 1.4mm 7mm;font-size:8pt;line-height:1.35}.p-nota li+li{margin-top:.6mm}
 .ck{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin:0 0 8px;cursor:pointer}
 .ck.off{background:#f0f1f4;color:#6b7183;cursor:not-allowed}.ck.off span{flex:1}.ck.off input{cursor:not-allowed}.ck.off i{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap}
@@ -247,7 +247,7 @@ dialog .row{margin-top:18px;justify-content:flex-end}
 .sah .uru{border:.2mm solid #cdd4e5;border-radius:.8mm;margin:1.4mm 0 .4mm}
 .p-jum{display:flex;justify-content:space-between;align-items:center;margin-top:2.1mm;border:.45mm solid #1d3a8a;border-radius:1.2mm;padding:1.4mm 2.5mm;font-weight:700;font-size:9.5pt;background:#fff4de;min-height:8mm;break-inside:avoid}.p-jum b{font-size:11pt}
 .p-b.sah .in{display:block!important;font-size:8pt}.sah p{margin:0 0 1mm}.sah ol{margin:0;padding-left:5mm}.sah li{margin-bottom:.5mm}.p-app.one .sah .sg div{height:13mm}
-.p-app.one:has(.sah){gap:1.6mm;padding:1.4mm}.p-app.one .p-b.sah .in{padding:1.7mm 2.5mm}.sgdok .p-c p{margin-bottom:.7mm}.sgdok .p-c{padding:1.3mm 2.5mm}
+.p-app.one:has(.sah){gap:1.6mm;padding:1.4mm}.p-app.one .p-b.sah .in{padding:1.7mm 2.5mm}.sgdok .p-c p{margin-bottom:.7mm}.sgdok .isi{flex:1;border-bottom:.2mm solid #8a8a8a}.sgdok .p-c{padding:1.3mm 2.5mm}
 .p-break{break-before:page;margin-top:8mm;border-top:1px dashed #b5bfd8;padding-top:5mm}
 .man .p-f{min-height:13mm;padding-top:1.2mm}.man .p-f.area{min-height:19mm}.man .p-sign div{height:22mm}.man .p-c .ln{height:6mm;margin:0 0 2mm 5.4mm}
 
@@ -329,7 +329,7 @@ const SPGRED=[['top','Kumpulan Pengurusan Tertinggi'],['14','Pengurusan & Profes
 const SGL={pKer:'Penceramah Sambilan dalam kalangan pegawai kerajaan',fKer:'Fasilitator Sambilan dalam kalangan pegawai kerajaan',pSwa:'Penceramah Sambilan dalam kalangan sektor swasta',pInd:'Penceramah Sambilan individu (kadar lump sum)'};
 const SGEDU={phd:['PhD',400],sarjana:['Sarjana',300],muda:['Sarjana Muda',200],diploma:['Diploma / Sijil',100]};
 const SGNOTA=['Kiraan pada permohonan ini tertakluk kepada kadar yang ditetapkan dalam Peraturan Kewangan dan Perakaunan Universiti yang berkuat kuasa dan semakan Pejabat Bendahari.',
- 'Dokumen sokongan seperti resit, kertas kerja yang telah diluluskan dan dokumen lain yang berkaitan perlu dilampirkan bersama borang ini untuk rujukan semasa pembayaran nanti.'];
+ 'Dokumen sokongan seperti surat lantikan, resit, kertas kerja yang telah diluluskan dan dokumen lain yang berkaitan perlu dilampirkan bersama borang ini untuk rujukan semasa pembayaran nanti.'];
 const SGMAX=5000, SGKM={Kereta:[1,.9],Motosikal:[.65,.55]}, SGKMSWA=.7, SGHOTELSWA=350, SGLOJ={ker:100,swa:70};
 /* [Semenanjung, Sabah/Sarawak/WP Labuan] semalam; tiada dalam senarai = kadar sebenar */
 const SGHOTEL={'11':[240,270],'9':[220,250],pelaksana:[200,230]};
@@ -492,6 +492,7 @@ let sgMaks;
 function selarasKadar(){const m=v('sgAs')==='pInd'?0:sgRate(),x=v('sgKadar'),e=$('sgKadar');
  if(m!==sgMaks){if(!m)S.sgKadar='';else if(!x||(sgMaks!==undefined&&(num(x)===sgMaks||num(x)>m)))S.sgKadar=rm(m);
   sgMaks=m;if(e&&e.value!==(S.sgKadar||''))e.value=S.sgKadar||'';save()}
+ $('sgDok').innerHTML=SGDOK(v('sgAs')==='fKer'?'Fasilitator':'Penceramah').map(x=>`<li>${x.replace(' (sila nyatakan):','')}</li>`).join('');
  const h=$('hadKadar');if(h)h.textContent=m?`Kadar maksimum mengikut kelayakan ialah ${rm(m)} sejam. Boleh diturunkan mengikut bajet.`:v('sgAs')&&!sgKer()?'Pilih Pendidikan Tertinggi dahulu.':'Pilih Gred dahulu.'}
 const sgJam=r=>{const m=t=>{const x=/^(\d\d):(\d\d)/.exec(t);return x?x[1]*60+ +x[2]:NaN},x=m(r.tamat)-m(r.mula);return x>0?x/60:0};
 /* Kadar perbatuan: 500 km pertama dikira terkumpul mengikut turutan baris dalam borang ini. */
@@ -643,7 +644,7 @@ function openForm(f,review){
   app.innerHTML=`<div class="wrap work"><main class="main"><a class="back" href="#">‹ Semua borang</a><div class="formhead"><h1>${f.name}</h1><p>${f.desc}. Medan bertanda * perlu diisi.</p>${f.lulus?`<p><b>Pelulus${f.lulus==='B'?' jika lebih kadar':''}: ${f.lulus==='B'?'Bendahari':'Naib Canselor, dengan sokongan Bendahari'}</b></p>`:''}</div>
   <section class="sec"><h2>${f.id==='t12'?URU:'Maklumat Pemohon'}</h2>${f.id==='t12'?'<h3 class="sgh">Pemohon (yang mengisi borang)</h3>':''}${first?'<p class="lead">Diisi daripada maklumat yang disimpan. Semak jika ada perubahan.</p>':''}<div class="g">${(f.id==='t12'?f.person.slice(0,4):f.person).map(fld).join('')}</div>${f.id==='t12'?`<h3 class="sgh">Urusetia / Penganjur</h3><label class="ck"><input type="checkbox" id="uruSama"${uruSama()?' checked':''}><span>Sama seperti pemohon</span></label><div class="g">${f.person.slice(4).map(fld).join('')}</div>`:''}</section>
   ${f.secs.map(([h,x],i)=>{h=tajuk(h);if(CUST[x])return`<section class="sec" id="sec_${x}"><h2>${h}</h2><div id="${x}" tabindex="-1"></div><div id="i_${x}"></div><div class="err" id="e_${x}"></div></section>`;const c=x==='food'||x.some(y=>y[2]==='calc'&&y[3].hi);return`<section class="sec" id="sec_${i}"><h2>${h}</h2>${x==='food'?foodUI():`<div class="g">${x.map(fld).join('')}</div>`}${c?'<div id="res" aria-live="polite"></div>':''}</section>`}).join('')}
-  ${f.id==='t12'?`<section class="sec" id="sgNota"><h2>Nota</h2><ol>${SGNOTA.map(x=>`<li>${x}</li>`).join('')}</ol></section>`:''}
+  ${f.id==='t12'?`<section class="sec" id="sgSemak"><h2>Senarai Semak Dokumen</h2><p>Sediakan dokumen berikut. Tandakan kotaknya pada borang yang dicetak sebelum dihantar.</p><ul id="sgDok"></ul></section><section class="sec" id="sgNota"><h2>Nota</h2><ol>${SGNOTA.map(x=>`<li>${x}</li>`).join('')}</ol></section>`:''}
   <div id="notes"></div><div class="row" style="margin-top:18px"><button class="btn alt danger" data-do="clear">Kosongkan borang ini</button></div></main>
   <aside class="side" aria-label="Pratonton cetakan"><a class="back" href="#${f.slug}">‹ Kembali mengisi</a><h2>Pratonton cetakan</h2><div class="semak" id="semak"></div><div class="fit" id="fit"><div class="paper" id="paper"></div></div></aside></div>
   <div class="dock"><div class="wrap"><div class="prog"><span id="pt"></span><div><i id="pb"></i></div></div><button class="btn alt" data-do="simpan">Simpan draf</button><a class="btn alt goreview" href="#${f.slug}-semak">Semak borang</a><button class="btn ${'lg'} goprint" data-do="print">Cetak / Simpan PDF</button></div></div>`}
@@ -715,7 +716,7 @@ function approvals(f,c){if(!f.app)return'';const h='<h2>C. Sokongan dan Kelulusa
 /* Templat kosong untuk diisi dengan tangan: borang yang sama, dilukis tanpa sebarang data pengguna. */
 function kosong(id){const f=FORMS.find(x=>x.id===id),asal=S;S={food:{}};manual=true;try{return`<div class="p-break man">${paper(f,calc(id),1)}</div>`}finally{S=asal;manual=false}}
 const AKUAN='<section class="p-sec" style="break-inside:avoid"><h3>Perakuan oleh Pemohon</h3><div class="p-c"><p>Saya mengaku bahawa semua maklumat yang dinyatakan adalah benar dan tepat serta permohonan ini mematuhi syarat, peraturan dan kadar kelayakan yang ditetapkan dalam PKPU Universiti yang sedang berkuat kuasa.</p><p>Saya bertanggungjawab untuk memaklumkan sebarang perubahan peserta, kelayakan atau kadar tuntutan dan memastikan tuntutan sentiasa mengikut kadar yang berkuat kuasa.</p></div></section>';
-const SGDOK=o=>[`Borang Bayaran Saguhati ${o} yang lengkap`,`Surat Jemputan / Arahan / Pelantikan ${o} daripada penganjur`,'Kertas kerja dan kelulusan penganjuran program termasuk tentatif program (disertakan oleh Penganjur)','Resit dan tiket yang diperlukan sekiranya membuat tuntutan perjalanan'];
+const SGDOK=o=>[`Borang Bayaran Saguhati ${o} yang lengkap`,`Surat lantikan / jemputan / arahan sebagai ${o.toLowerCase()} daripada penganjur`,'Kertas kerja yang telah diluluskan termasuk tentatif program (daripada penganjur)','Resit dan tiket, jika membuat tuntutan perjalanan','Dokumen lain yang berkaitan (sila nyatakan):'];
 const sahkan=(h,a,o,t,x='')=>`<div class="p-b sah"><h4>${h}</h4><div class="in">${o}${a.length?`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${x}<div class="sg"><div><small>${t}</small></div><div><small>Tarikh</small></div></div></div></div>`;
 function paperSg(f,c){const logo=document.querySelector('.top img').src,a=v('sgAs'),ker=sgKer(),o=a==='fKer'?'Fasilitator':'Penceramah',ind=a==='pInd';UG=[['uN','Nama','calc',{w:2}],['uS','No. Staf','calc',{w:2}],['uT','No. Telefon','calc',{w:2}]];let L=0;const no=()=>String.fromCharCode(65+L++)+'. ';
  const sek=(h,b,x='')=>`<section class="p-sec"${x}><h2>${no()}${h}</h2>${b}</section>`,F=f.secs;
@@ -728,7 +729,7 @@ function paperSg(f,c){const logo=document.querySelector('.top img').src,a=v('sgA
  ${sek('Perakuan dan Kelulusan',`<div class="p-app one">${sahkan(o,['Jumlah tuntutan ini adalah selaras dengan kelayakan saya seperti yang ditetapkan.',`Saya telah mendapat kelulusan dan pelepasan daripada Ketua Jabatan untuk menjalankan tanggungjawab sebagai ${o.toLowerCase()} pada tarikh yang ditetapkan.`,'Saya telah menyerahkan resit / tiket asal yang berkaitan dengan tuntutan elaun yang layak saya peroleh.','Segala butiran yang dinyatakan dalam borang tuntutan ini adalah benar dan saya bertanggungjawab terhadapnya.'],'<p>Saya mengaku bahawa:</p>',`Tandatangan ${o}`,`<div class="uru">${grid([['sgName','Nama','text',{w:4}],['sgIc','No. Kad Pengenalan','text',{w:2}]],c)}</div>`)}
  ${sahkan('Penganjur / Urusetia, PTj',[`Saya mengesahkan bahawa maklumat di atas adalah benar dan telah diisi dengan tepat berdasarkan maklumat yang diberikan oleh ${o.toLowerCase()}.`,`Saya telah menyemak resit / tiket yang diberikan oleh ${o.toLowerCase()} bagi tuntutan perjalanan yang dituntut.`,`Saya telah menyemak kadar kelayakan ${o.toLowerCase()} tersebut.`],'','Tandatangan Penganjur / Urusetia dan Cap Rasmi',`<div class="uru">${grid(UG,c)}</div>`)}
  ${sahkan('Ketua PTj',[],'<p>Saya mengesahkan tuntutan di atas adalah benar dan permohonan adalah:</p>'+opt(['Diluluskan','Tidak Diluluskan']),'Tandatangan Ketua PTj dan Cap Rasmi')}</div>`,' style="break-inside:avoid"')}
- <section class="p-sec sgdok" style="break-inside:avoid"><h3>Dokumen yang Perlu Disertakan</h3><div class="p-c">${SGDOK(o).map(x=>`<p>${tb()}<span>${x}</span></p>`).join('')}</div><h3 style="border-top:.2mm solid #b5bfd8">Nota</h3><ol class="p-nota">${SGNOTA.map(x=>`<li>${x}</li>`).join('')}</ol></section>`}
+ <section class="p-sec sgdok" style="break-inside:avoid"><h3>Senarai Semak Dokumen (tandakan dokumen yang dilampirkan sebelum borang dihantar)</h3><div class="p-c">${SGDOK(o).map(x=>`<p>${tb()}<span>${x}</span>${x.endsWith(':')?'<i class="isi"></i>':''}</p>`).join('')}</div><h3 style="border-top:.2mm solid #b5bfd8">Nota</h3><ol class="p-nota">${SGNOTA.map(x=>`<li>${x}</li>`).join('')}</ol></section>`}
 function paper(f,c,man){if(f.id==='t12')return paperSg(f,c);const logo=document.querySelector('.top img').src;
  return`<div class="p-head">${nop()}<img src="${logo}" alt=""><div><h1>Universiti Teknikal Malaysia Melaka</h1><p>${f.title}<br>${f.cat}</p></div></div>
  <section class="p-sec"><h2>A. Maklumat Pemohon${man?' (Diisi Secara Manual)':''}</h2>${grid(f.person,c)}</section>
