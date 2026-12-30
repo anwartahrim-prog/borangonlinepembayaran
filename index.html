@@ -636,7 +636,7 @@ function home(){cur=null;document.title='eBorang Pembayaran';document.body.class
   if(f.off)return`<div class="item off"><b>${f.name}</b><small>${f.desc}</small><i>Tidak aktif</i></div>`;
   return`<a class="item" href="#${f.slug}"><b>${f.name}</b><small>${f.desc}</small><i>${begun?(s.missing.length?`Draf ${s.done}/${s.total}`:'Sedia dicetak'):'Isi'}</i></a>`}).join('');
  app.innerHTML=`<main class="wrap"><div class="intro"><h1>Pilih borang yang hendak diisi</h1><p>Maklumat pemohon diisi sekali dan digunakan semula dalam semua borang. Pengiraan dibuat secara automatik.</p></div>
- <div class="groups"><section><h2>Permohonan lebih kadar</h2><div class="list">${li(0)}</div></section><div class="stack"><section><h2>Bayaran saguhati</h2><div class="list">${li(2)}</div></section><section><h2>Alat komunikasi mudah alih</h2><div class="list">${li(1)}</div></section></div></div>
+ <div class="groups"><div class="stack"><section><h2>Bayaran saguhati</h2><div class="list">${li(2)}</div></section><section><h2>Alat komunikasi mudah alih</h2><div class="list">${li(1)}</div></section></div><section><h2>Permohonan lebih kadar</h2><div class="list">${li(0)}</div></section></div>
  <div class="data"><p>Draf disimpan pada peranti ini sahaja dan tidak dihantar ke mana-mana. Jika menggunakan komputer kongsi, padam data selepas mencetak.</p><div class="row"><button class="btn alt" data-do="backup">Muat turun sandaran</button><button class="btn alt" data-do="restore">Pulihkan sandaran</button><button class="btn alt danger" data-do="wipe">Padam semua data</button></div></div></main>`}
 
 function openForm(f,review){
