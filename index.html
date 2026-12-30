@@ -316,10 +316,12 @@ const FORMS=[
  ['Maklumat Pembayaran',[['c9BillMonth','Bayaran Bil Telefon bagi Bulan','sel',{q:1,w:2,o:MONTHS}],['c9BillYear','Tahun','sel',{q:1,w:2,o:[String(yr),String(yr-1)]}],['c9Amount','Jumlah Permohonan (RM)','rm',{q:1,w:2,hi:1,full:1}]]],
  ['Sebab Permohonan',[['c9Reason','Sebab permohonan:','checks',{q:1,o:['Kerap membuat panggilan rasmi di luar pejabat/waktu pejabat','Perlu membuat panggilan mustahak','Lain-lain (sila nyatakan):'],other:[2,'c9OtherReason']}]]],
  ['Pengakuan',[['c9Declaration','Saya mengaku bahawa:','checks',{q:1,o:['Telah menggunakan alat komunikasi mudah alih saya bagi tujuan di atas;','Tuntutan ini dibuat mengikut kadar dan syarat yang telah ditetapkan di bawah peraturan alat komunikasi mudah alih yang sedang berkuat kuasa;','Semua butiran tuntutan yang dinyatakan di atas adalah benar.']}]]]]}];
-/* No. permohonan = nombor staf (STAF_DIGIT digit) diikuti tarikh permohonan HHBBTTTT. Ubah bilangan digit di sini. */
+/* No. permohonan = nombor staf (STAF_DIGIT digit) + tarikh permohonan HHBBTTTT + kod borang. Ubah bilangan digit dan kod di sini. */
+const KOD={t2:'INP',t3:'CRM',t4:'JMN',t11:'PKJ',t5:'LLN',t6:'TKD',t10:'KOM',t12:'SGH'};
 const STAF_DIGIT=5, STAF_HINT=`${STAF_DIGIT} digit, digunakan untuk no. permohonan.`;
+const URU='Maklumat Urusetia/Penganjur di PTj (Diisi oleh Staf)';
 const PERSON=[['ptj','PTj','text',{q:1,w:3}],['applicant','Nama Pemohon','text',{q:1,w:3,ac:'name'}],['staffNo','No. Staf','text',{q:1,w:3,hint:STAF_HINT}],['phone','No. Telefon','tel',{q:1,w:3,ac:'tel'}]];
-for(const f of FORMS){const tp=['tp_'+f.id,'Tarikh Permohonan','date',{q:1,w:3}];if(f.id==='t12')f.secs[2][1].splice(1,0,['sgStaff','No. Staf Pegawai Penganjur (UTeM)','text',{q:1,w:6,hint:STAF_HINT}],tp);else f.person=[...PERSON,...(f.pre?officer(f.pre):[]),tp]}
+for(const f of FORMS){const tp=['tp_'+f.id,'Tarikh Permohonan','date',{q:1,w:3}];f.person=[...(f.id==='t12'?PERSON.map(x=>x[0]==='applicant'?[x[0],'Nama Urusetia / Penganjur',x[2],x[3]]:x):PERSON),...(f.pre?officer(f.pre):[]),tp]}
 
 /* ===================== DATA ===================== */
 const KEY='borang_kadar_lain_v2', $=i=>document.getElementById(i), app=$('app');
@@ -334,7 +336,7 @@ const pc=(x,e)=>e?(x/e*100).toFixed(2)+'%':'';
 const dt=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.split('-').reverse().join('/'):'';
 const nights=()=>{const a=Date.parse(v('hotelFrom')),b=Date.parse(v('hotelTo'));return b>a?Math.round((b-a)/864e5):0};
 const known={};
-for(const f of FORMS)for(const x of [...(f.person||[]),...f.secs.flatMap(s=>typeof s[1]==='string'?[]:s[1])])if(x[2]!=='calc'){known[x[0]]=x;if(x[3].other)known[x[3].other[1]]=[x[3].other[1],'','area',{}]}
+for(const f of FORMS)for(const x of [...f.person,...f.secs.flatMap(s=>typeof s[1]==='string'?[]:s[1])])if(x[2]!=='calc'){known[x[0]]=x;if(x[3].other)known[x[3].other[1]]=[x[3].other[1],'','area',{}]}
 /* Terima hanya medan yang dikenali, supaya fail sandaran rosak tidak menjejaskan borang. */
 function clean(d){const o={food:{}};if(!d||typeof d!=='object')return o;
  for(const k in known){const [,,t,p]=known[k],x=d[k];
@@ -513,7 +515,7 @@ function hadHotel(){const c=calc('t2'),had=HOTEL_HAD[v('hotelLevel')];if(!c.read
 
 /* ===================== SEMAKAN MEDAN ===================== */
 const aktif=x=>!x[3].if||x[3].if(), adaSec=s=>!s[2]||s[2](), tajuk=h=>typeof h==='function'?h():h;
-const fieldsOf=f=>[...(f.person||[]),...f.secs.filter(adaSec).flatMap(s=>s[1]==='food'?[['food','Kadar jamuan','food',{q:1}]]:CUST[s[1]]?[[s[1],CUST[s[1]].label,'cust',{q:1}]]:s[1])].filter(x=>x[2]!=='calc'&&aktif(x));
+const fieldsOf=f=>[...f.person,...f.secs.filter(adaSec).flatMap(s=>s[1]==='food'?[['food','Kadar jamuan','food',{q:1}]]:CUST[s[1]]?[[s[1],CUST[s[1]].label,'cust',{q:1}]]:s[1])].filter(x=>x[2]!=='calc'&&aktif(x));
 function problem([id,,t,p]){
  if(t==='cust')return CUST[id].problem();
  if(t==='food'){const ks=MEALS.flatMap(m=>m[1].map(r=>r[0])).filter(filled);if(!ks.length)return'Isi sekurang-kurangnya satu hidangan.';
@@ -527,12 +529,12 @@ function problem([id,,t,p]){
  if(id==='sgEmail'&&!/^\S+@\S+\.\S+$/.test(x))return'Semak semula alamat emel ini.';
  if(p.after&&v(p.after)&&x<v(p.after))return'Tarikh ini lebih awal daripada tarikh mula.';
  if(id==='pkTo'&&pkSpan()>10)return'Tempoh program tidak boleh melebihi 10 hari.';
- if((id==='staffNo'||id==='sgStaff')&&!noStaf(x))return`No. staf mesti ${STAF_DIGIT} digit nombor.`;
+ if(id==='staffNo'&&!noStaf(x))return`No. staf mesti ${STAF_DIGIT} digit nombor.`;
  if(t==='tel'&&x.replace(/\D/g,'').length<4)return'Semak semula nombor ini.';
  return''}
 const noStaf=x=>{const n=x.replace(/\s/g,'');return new RegExp(`^\\d{${STAF_DIGIT}}$`).test(n)?n:''};
 const hariIni=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
-const noMohon=f=>{const n=noStaf(v(f.id==='t12'?'sgStaff':'staffNo')),d=dt(v('tp_'+f.id)).replace(/\D/g,'');return n&&d?n+d:''};
+const noMohon=f=>{const n=noStaf(v('staffNo')),d=dt(v('tp_'+f.id)).replace(/\D/g,'');return n&&d?`${n}${d}-${KOD[f.id]}`:''};
 function status(f){const a=fieldsOf(f).filter(x=>x[3].q||problem(x)),m=a.filter(problem);return{total:a.length,done:a.length-m.length,missing:m}}
 
 /* ===================== PAPARAN SKRIN ===================== */
@@ -547,7 +549,7 @@ function fld(x){const [id,l,t,p]=x,star=p.q?' <em aria-hidden="true">*</em>':'',
 const foodUI=()=>`<p class="lead">Buka jenis jamuan yang berkenaan sahaja, kemudian isi bilangan peserta dan kadar yang dimohon bagi seorang.</p><div id="food" tabindex="-1">${MEALS.map(([n,rows],i)=>`<details class="meal"${rows.some(r=>filled(r[0]))?' open':''}><summary><span>${esc(n)}</span><output id="g_${i}"></output></summary>${rows.map(([k,l,r])=>{const s=S.food[k]||{};return`<div class="mrow"><div><b>${l}</b><small>Kadar rasmi ${rm(r)}</small></div><div><label for="n_${k}">Peserta</label><input id="n_${k}" data-k="${k}" data-p="n" inputmode="numeric" autocomplete="off" value="${esc(s.n||'')}"></div><div><label for="r_${k}">Kadar dimohon</label><input id="r_${k}" data-k="${k}" data-p="rate" inputmode="decimal" autocomplete="off" placeholder="RM 0.00" value="${esc(s.rate||'')}"></div><output id="o_${k}"></output></div>`}).join('')}</details>`).join('')}</div><div class="err" id="e_food"></div>`;
 
 function home(){cur=null;document.title='eBorang Pembayaran';document.body.className='home'+nomb;
- const li=g=>FORMS.filter(f=>f.grp===g).map(f=>{const own=fieldsOf(f).filter(x=>!PERSON.includes(x)&&!/(Grade|Position)$|^tp_/.test(x[0])),begun=own.some(([id,,t])=>t==='cust'?(f.id==='t12'?sgBegun():pkBegun()):t==='food'?Object.keys(S.food).some(filled):t==='checks'?(S[id]||[]).some(Boolean):v(id)),s=status(f);
+ const li=g=>FORMS.filter(f=>f.grp===g).map(f=>{const own=fieldsOf(f).filter(x=>!PERSON.some(y=>y[0]===x[0])&&!/(Grade|Position)$|^tp_/.test(x[0])),begun=own.some(([id,,t])=>t==='cust'?(f.id==='t12'?sgBegun():pkBegun()):t==='food'?Object.keys(S.food).some(filled):t==='checks'?(S[id]||[]).some(Boolean):v(id)),s=status(f);
   if(f.off)return`<div class="item off"><b>${f.name}</b><small>${f.desc}</small><i>Tidak aktif</i></div>`;
   return`<a class="item" href="#${f.slug}"><b>${f.name}</b><small>${f.desc}</small><i>${begun?(s.missing.length?`Draf ${s.done}/${s.total}`:'Sedia dicetak'):'Isi'}</i></a>`}).join('');
  app.innerHTML=`<main class="wrap"><div class="intro"><h1>Pilih borang yang hendak diisi</h1><p>Maklumat pemohon diisi sekali dan digunakan semula dalam semua borang. Pengiraan dibuat secara automatik.</p></div>
@@ -561,7 +563,7 @@ function openForm(f,review){
   if(f.id==='t9'&&!v('c9BillYear'))S.c9BillYear=String(yr);
   const first=PERSON.every(x=>!problem(x));
   app.innerHTML=`<div class="wrap work"><main class="main"><a class="back" href="#">‹ Semua borang</a><div class="formhead"><h1>${f.name}</h1><p>${f.desc}. Medan bertanda * perlu diisi.</p>${f.lulus?`<p><b>Pelulus${f.lulus==='B'?' jika lebih kadar':''}: ${f.lulus==='B'?'Bendahari':'Naib Canselor, dengan sokongan Bendahari'}</b></p>`:''}</div>
-  ${f.person?`<section class="sec"><h2>Maklumat Pemohon</h2>${first?'<p class="lead">Diisi daripada maklumat yang disimpan. Semak jika ada perubahan.</p>':''}<div class="g">${f.person.map(fld).join('')}</div></section>`:''}
+  <section class="sec"><h2>${f.id==='t12'?URU:'Maklumat Pemohon'}</h2>${first?'<p class="lead">Diisi daripada maklumat yang disimpan. Semak jika ada perubahan.</p>':''}<div class="g">${f.person.map(fld).join('')}</div></section>
   ${f.secs.map(([h,x],i)=>{h=tajuk(h);if(CUST[x])return`<section class="sec" id="sec_${x}"><h2>${h}</h2><div id="${x}" tabindex="-1"></div><div id="i_${x}"></div><div class="err" id="e_${x}"></div></section>`;const c=x==='food'||x.some(y=>y[2]==='calc'&&y[3].hi);return`<section class="sec" id="sec_${i}"><h2>${h}</h2>${x==='food'?foodUI():`<div class="g">${x.map(fld).join('')}</div>`}${c?'<div id="res" aria-live="polite"></div>':''}</section>`}).join('')}
   <div id="notes"></div><div class="row" style="margin-top:18px"><button class="btn alt danger" data-do="clear">Kosongkan borang ini</button></div></main>
   <aside class="side" aria-label="Pratonton cetakan"><a class="back sm" href="#${f.slug}">‹ Kembali mengisi</a><h2>Pratonton cetakan</h2><div class="fit" id="fit"><div class="paper" id="paper"></div></div></aside></div>
@@ -628,8 +630,9 @@ const sahkan=(h,a,o,t)=>`<div class="p-b sah"><h4>${h}</h4><div class="in">${o}$
 function paperSg(f,c){const logo=document.querySelector('.top img').src,a=v('sgAs'),ker=sgKer(),o=a==='fKer'?'Fasilitator':'Penceramah',ind=a==='pInd';let L=0;const no=()=>String.fromCharCode(65+L++)+'. ';
  const sek=(h,b,x='')=>`<section class="p-sec"${x}><h2>${no()}${h}</h2>${b}</section>`,F=f.secs;
  return`<div class="p-head sgh1">${nop()}<img src="${logo}" alt=""><div><h1>Universiti Teknikal Malaysia Melaka</h1><p>Borang Bayaran Saguhati ${a?o:'Penceramah / Fasilitator'}${a?`<br>${esc(SGL[a])}`:''}</p></div>${a?`<small>UTeM/BEN/BPFS/${ker?'01':'02'}</small>`:''}</div>
+ ${sek(URU,grid(f.person.filter(x=>!/^tp_/.test(x[0])),c))}
  ${sek('Maklumat '+(a?o:'Penceramah / Fasilitator'),grid(F[1][1].filter(aktif),c))}
- ${sek('Kenyataan Tuntutan'+(a?' '+esc(SGL[a]):''),grid(F[2][1].slice(0,2),c)+'<div style="border-top:.2mm solid #cdd4e5"></div>'+CUST.sgses.paper()+(ind?`<div style="border-top:.2mm solid #cdd4e5">${grid([['sgLump','Jumlah Lump Sum yang Dituntut, termasuk Kos Perjalanan dan Penginapan (RM)','rm',{w:6,hi:1}]],c)}</div>`:''))}
+ ${sek('Kenyataan Tuntutan'+(a?' '+esc(SGL[a]):''),grid([F[2][1][0]],c)+'<div style="border-top:.2mm solid #cdd4e5"></div>'+CUST.sgses.paper()+(ind?`<div style="border-top:.2mm solid #cdd4e5">${grid([['sgLump','Jumlah Lump Sum yang Dituntut, termasuk Kos Perjalanan dan Penginapan (RM)','rm',{w:6,hi:1}]],c)}</div>`:''))}
  ${ind?'':sek('Kenyataan Tuntutan Perjalanan',CUST.sgtrip.paper())}
  <div class="p-jum"><span>Jumlah Keseluruhan Tuntutan</span><b>${c.val.sgTotal}</b></div>
  ${sek('Perakuan dan Kelulusan',`<div class="p-app one">${sahkan('Pemohon',['Jumlah tuntutan ini adalah selaras dengan kelayakan saya seperti yang ditetapkan.',`Saya telah mendapat kelulusan dan pelepasan daripada Ketua Jabatan untuk menjalankan tanggungjawab sebagai ${o.toLowerCase()} pada tarikh yang ditetapkan.`,'Saya telah menyerahkan resit / tiket asal yang berkaitan dengan tuntutan elaun yang layak saya peroleh.','Segala butiran yang dinyatakan dalam borang tuntutan ini adalah benar dan saya bertanggungjawab terhadapnya.'],'<p>Saya mengaku bahawa:</p>','Tandatangan Pemohon')}
@@ -653,7 +656,7 @@ const acts={print:tryPrint,
  backup(){flush();const a=document.createElement('a'),d=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`Sandaran_Borang_Kadar_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
  restore(){$('restore').click()},
  wipe(){ask('Padam semua data?','<p>Semua draf dan maklumat pemohon pada peranti ini akan dipadam dan tidak boleh dikembalikan.</p>',[['Batal','alt'],['Padam semua data','',()=>{S={food:{}};clearTimeout(timer);try{localStorage.removeItem(KEY)}catch(e){}$('saved').textContent='';home();toast('Semua data telah dipadam.')}]])},
- clear(){const f=cur;ask('Kosongkan borang ini?',`<p>Butiran borang ini akan dipadam.${f.person?' Maklumat pemohon dikekalkan.':''}</p>`,[['Batal','alt'],['Kosongkan','',()=>{for(const [id,,t,p] of f.secs.flatMap(s=>typeof s[1]==='string'?[]:s[1])){delete S[id];if(p.other)delete S[p.other[1]]}delete S['tp_'+f.id];if(f.id==='t4')S.food={};if(f.id==='t11')delete S.pk;if(f.id==='t12')delete S.sg;save();cur=null;openForm(f);scrollTo(0,0)}]])},
+ clear(){const f=cur;ask('Kosongkan borang ini?',`<p>Butiran borang ini akan dipadam. ${f.id==='t12'?'Maklumat urusetia':'Maklumat pemohon'} dikekalkan.</p>`,[['Batal','alt'],['Kosongkan','',()=>{for(const [id,,t,p] of f.secs.flatMap(s=>typeof s[1]==='string'?[]:s[1])){delete S[id];if(p.other)delete S[p.other[1]]}delete S['tp_'+f.id];if(f.id==='t4')S.food={};if(f.id==='t11')delete S.pk;if(f.id==='t12')delete S.sg;save();cur=null;openForm(f);scrollTo(0,0)}]])},
  pkadd(b){const l=b.dataset.l,r=l==='stay'?newStay():newMeal();pk()[l].push(r);opened.add(r);pkChanged('pk'+l,`${l==='stay'?'s':'m'}${pk()[l].length-1}${l==='stay'?'name':'cat'}`)},
  pkdup(b){const i=+b.dataset.i,r=newStay({...pk().stay[i],name:''});pk().stay.splice(i+1,0,r);opened.delete(pk().stay[i]);opened.add(r);pkChanged('pkstay',`s${i+1}name`)},
  pkdel(b){const {l,i}=b.dataset,[r]=pk()[l].splice(+i,1);pkChanged('pk'+l);toast((l==='stay'?stayName(r,+i):r.cat||'Kategori')+' telah dibuang.')},
