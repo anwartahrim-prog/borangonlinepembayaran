@@ -34,6 +34,7 @@ button{cursor:pointer}
 .intro p{margin-top:10px;color:var(--soft);max-width:60ch}
 .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;padding:20px 0 32px;align-items:start}
 .stack{display:grid;gap:28px}
+.item.off,.item.off:hover{background:#f0f1f4;cursor:not-allowed}.item.off b,.item.off small,.item.off i{color:#6b7183}
 .sgh{font-size:16px;margin:22px 0 10px}
 .groups h2{font-size:18px;margin-bottom:10px}
 .list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -302,12 +303,13 @@ const FORMS=[
  ['Maklumat Kadar dan Pengiraan Lebih Kadar',[['otType','Jenis Permohonan Lebih Kadar (Nyatakan)','text',{q:1,w:6,full:1,hint:'Nyatakan unit kadar sekali, contohnya sejam, sehari atau seorang.'}],['otRequested','Bayaran Lebih Kadar yang Dimohon (RM)','rm',{q:1,w:3}],['otExisting','Kadar Sedia Ada (RM)','rm',{q:1,w:3}],['otExcess','Lebih Kadar (RM)','calc',{w:3,hi:1}],['otPct','Peratus Lebih Kadar (%)','calc',{w:3,hi:1}]]],just('otJust')]},
 {id:'t6',slug:'tiada-kadar',grp:0,name:'Tiada Kadar dalam PKPU',desc:'Bayaran yang belum ada kadar rasmi',title:'Borang Permohonan Kelulusan',cat:'Tiada Kadar dalam PKPU',app:'std',lulus:'NC',secs:[prog('nk',1),fund('nk'),
  ['Maklumat Kadar yang Dimohon',[['nkRequested','Bayaran Kadar yang Dimohon (RM)','rm',{q:1,w:6,full:1,hi:1}],['nkBasis','Asas Kadar yang Dimohon','area',{q:1,w:6}]]],just('nkJust','Justifikasi Permohonan Kadar Bayaran')]},
+/* off:1 = tidak aktif: kekal dalam senarai tetapi tidak boleh dibuka. Buang off:1 untuk mengaktifkannya semula. */
 {id:'t10',slug:'induk-komunikasi',grp:1,name:'Borang Induk Alat Komunikasi',desc:'Satu cetakan 4 muka surat: borang induk yang diisi di sini, diikuti tiga borang kosong untuk diisi dengan tangan',title:'Borang Induk',cat:AKM,app:'comm',pre:'c10',secs:commReq('c10')},
-{id:'t7',slug:'kelulusan-komunikasi',grp:1,name:'Kelulusan Pembelian / Caj Bulanan',desc:'Permohonan kelulusan sahaja, satu muka surat',title:'Borang Permohonan Kelulusan',cat:AKM,app:'comm',pre:'cm',secs:commReq('cm')},
-{id:'t8',slug:'tuntutan-alat',grp:1,name:'Tuntutan Bayaran Balik Alat',desc:'Tuntut semula harga belian alat komunikasi',title:'Borang Tuntutan Bayaran Balik',cat:KM,pre:'cl',secs:[
+{id:'t7',slug:'kelulusan-komunikasi',off:1,grp:1,name:'Kelulusan Pembelian / Caj Bulanan',desc:'Permohonan kelulusan sahaja, satu muka surat',title:'Borang Permohonan Kelulusan',cat:AKM,app:'comm',pre:'cm',secs:commReq('cm')},
+{id:'t8',slug:'tuntutan-alat',off:1,grp:1,name:'Tuntutan Bayaran Balik Alat',desc:'Tuntut semula harga belian alat komunikasi',title:'Borang Tuntutan Bayaran Balik',cat:KM,pre:'cl',secs:[
  ['Maklumat '+KM,[['clBrand','Jenama','text',{q:1,w:2}],['clModel','Model','text',{q:1,w:2}],['clSerial','No. Siri Telefon','text',{q:1,w:2}],['clPurchaseDate','Tarikh Beli','date',{q:1,w:2}],['clReceipt','No. Resit','text',{q:1,w:2}],['clPurchasePrice','Harga Belian (RM)','rm',{q:1,w:2}],['clClaimAmount','Jumlah Tuntutan (RM)','rm',{q:1,w:6,hi:1}]]],
  ['Pengakuan',[['claimDeclaration','Saya mengaku bahawa:','checks',{q:1,o:['Telah menggunakan alat komunikasi mudah alih melebihi 2 tahun;','Tuntutan ini dibuat mengikut kadar dan syarat yang ditetapkan di bawah peraturan alat komunikasi mudah alih yang sedang berkuat kuasa;','Semua butiran tuntutan yang dinyatakan di atas adalah benar.','Lain-lain (sila nyatakan):'],other:[3,'clOtherDeclaration']}]]]]},
-{id:'t9',slug:'tuntutan-caj',grp:1,name:'Tuntutan Caj Bulanan',desc:'Pembayaran bil telefon bulanan',title:'Borang Tuntutan Pembayaran Caj Bulanan',cat:KM,pre:'c9',two:1,secs:[
+{id:'t9',slug:'tuntutan-caj',off:1,grp:1,name:'Tuntutan Caj Bulanan',desc:'Pembayaran bil telefon bulanan',title:'Borang Tuntutan Pembayaran Caj Bulanan',cat:KM,pre:'c9',two:1,secs:[
  ['Maklumat Pembayaran',[['c9BillMonth','Bayaran Bil Telefon bagi Bulan','sel',{q:1,w:2,o:MONTHS}],['c9BillYear','Tahun','sel',{q:1,w:2,o:[String(yr),String(yr-1)]}],['c9Amount','Jumlah Permohonan (RM)','rm',{q:1,w:2,hi:1,full:1}]]],
  ['Sebab Permohonan',[['c9Reason','Sebab permohonan:','checks',{q:1,o:['Kerap membuat panggilan rasmi di luar pejabat/waktu pejabat','Perlu membuat panggilan mustahak','Lain-lain (sila nyatakan):'],other:[2,'c9OtherReason']}]]],
  ['Pengakuan',[['c9Declaration','Saya mengaku bahawa:','checks',{q:1,o:['Telah menggunakan alat komunikasi mudah alih saya bagi tujuan di atas;','Tuntutan ini dibuat mengikut kadar dan syarat yang telah ditetapkan di bawah peraturan alat komunikasi mudah alih yang sedang berkuat kuasa;','Semua butiran tuntutan yang dinyatakan di atas adalah benar.']}]]]]}];
@@ -537,6 +539,7 @@ const foodUI=()=>`<p class="lead">Buka jenis jamuan yang berkenaan sahaja, kemud
 
 function home(){cur=null;document.title='eBorang Pembayaran';document.body.className='home';
  const li=g=>FORMS.filter(f=>f.grp===g).map(f=>{const own=fieldsOf(f).filter(x=>!PERSON.includes(x)&&!/(Grade|Position)$/.test(x[0])),begun=own.some(([id,,t])=>t==='cust'?(f.id==='t12'?sgBegun():pkBegun()):t==='food'?Object.keys(S.food).some(filled):t==='checks'?(S[id]||[]).some(Boolean):v(id)),s=status(f);
+  if(f.off)return`<div class="item off"><b>${f.name}</b><small>${f.desc}</small><i>Tidak aktif</i></div>`;
   return`<a class="item" href="#${f.slug}"><b>${f.name}</b><small>${f.desc}</small><i>${begun?(s.missing.length?`Draf ${s.done}/${s.total}`:'Sedia dicetak'):'Isi'}</i></a>`}).join('');
  app.innerHTML=`<main class="wrap"><div class="intro"><h1>Pilih borang yang hendak diisi</h1><p>Maklumat pemohon diisi sekali dan digunakan semula dalam semua borang. Pengiraan dibuat secara automatik.</p></div>
  <div class="groups"><section><h2>Permohonan lebih kadar</h2><div class="list">${li(0)}</div></section><div class="stack"><section><h2>Bayaran saguhati</h2><div class="list">${li(2)}</div></section><section><h2>Alat komunikasi mudah alih</h2><div class="list">${li(1)}</div></section></div></div>
@@ -655,7 +658,7 @@ app.addEventListener('change',e=>{const t=e.target;if(cur?.id!=='t11')return;
  const m=t.dataset.pk?.match(/^stay\|(\d+)\|(grade|room)$/);if(m){const r=pk().stay[m[1]];if(stayRow(r).act)r.room='Single Room';if(r.room==='Single Room')r.code='';drawPk('pkstay');save();refresh()}});
 app.addEventListener('toggle',e=>{const g=e.target.dataset.sgrow?.split('|'),q=g&&sg()[g[0]][g[1]];if(q)e.target.open?opened.add(q):opened.delete(q);const d=e.target.dataset.row?.split('|'),r=d&&pk()[d[0]][d[1]];if(r)e.target.open?opened.add(r):opened.delete(r)},true);
 let last='';
-function route(){const h=location.hash.slice(1),rev=h.endsWith('-semak'),f=FORMS.find(x=>x.slug===(rev?h.slice(0,-6):h));f?openForm(f,rev):home();if(h!==last)scrollTo(0,0);last=h}
+function route(){const h=location.hash.slice(1),rev=h.endsWith('-semak'),f=FORMS.find(x=>!x.off&&x.slug===(rev?h.slice(0,-6):h));f?openForm(f,rev):home();if(h!==last)scrollTo(0,0);last=h}
 addEventListener('hashchange',route);
 if(/FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Telegram/i.test(navigator.userAgent))$('inapp').hidden=false;
 route();
