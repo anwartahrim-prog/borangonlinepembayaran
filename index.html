@@ -229,6 +229,7 @@ dialog .row{margin-top:18px;justify-content:flex-end}
  .fit{height:auto!important;overflow:visible}
  .paper{width:auto;min-height:0;padding:0;box-shadow:none;transform:none!important}
  .p-break{border:0;padding:0;margin:0}
+ body.sekat .paper>*{display:none}body.sekat .paper::before{content:"Borang ini belum boleh dicetak kerana belum cukup 24 bulan dari tarikh kelulusan terakhir.";font-size:12pt}
 }
 </style>
 <style id="nop"></style>
@@ -271,6 +272,9 @@ const fund=p=>['Maklumat Peruntukan',[[p+'Budget','Peruntukan yang Diluluskan (R
 const just=(id,l='Justifikasi Mohon Lebih Kadar Kelayakan')=>['Justifikasi',[[id,l,'area',{q:1,w:6}]]];
 const officer=p=>[[p+'Grade','Gred Jawatan','sel',{q:1,w:3,o:GRADES}],[p+'Position','Nama Jawatan','text',{q:1,w:3}]];
 const PURPOSE=['Pembelian alat komunikasi mudah alih','Caj bulanan/pembayaran bil bulanan','Pembelian dan caj bulanan alat komunikasi mudah alih','Pembelian alat komunikasi mudah alih bagi kes kehilangan','Tuntutan bayaran kerosakan alat komunikasi mudah alih'];
+/* Pembelian alat hanya boleh dimohon semula selepas TEMPOH_BULAN dari tarikh kelulusan terakhir.
+   Nombor ialah kedudukan dalam PURPOSE: SEKAT = tidak boleh dicetak; INGAT = peringatan sahaja. Caj bulanan (1) tidak terlibat. */
+const TEMPOH_BULAN=24, SEKAT=[0,2], INGAT=[3,4];
 const commReq=p=>[['Butiran Permohonan',[[p+'Purpose','Tujuan Permohonan','checks',{q:1,o:PURPOSE}],[p+'Justification','Justifikasi Permohonan','area',{q:1,w:6}]]]];
 const LK='Borang Permohonan Kelulusan Lebih Kadar', KM='Alat Komunikasi Mudah Alih', AKM='Kelulusan Pembelian Alat Komunikasi / Pembayaran Caj Bulanan Kemudahan '+KM;
 const SPGRED=[['top','Kumpulan Pengurusan Tertinggi'],['14','Pengurusan & Profesional Gred 14–15'],['11','Pengurusan & Profesional Gred 11–13'],['9','Pengurusan & Profesional Gred 9–10'],['pelaksana','Kumpulan Pelaksana']];
@@ -308,7 +312,7 @@ const FORMS=[
 {id:'t6',slug:'tiada-kadar',grp:0,name:'Tiada Kadar dalam PKPU',desc:'Bayaran yang belum ada kadar rasmi',title:'Borang Permohonan Kelulusan',cat:'Tiada Kadar dalam PKPU',app:'std',lulus:'NC',secs:[prog('nk',1),fund('nk'),
  ['Maklumat Kadar yang Dimohon',[['nkRequested','Bayaran Kadar yang Dimohon (RM)','rm',{q:1,w:6,full:1,hi:1}],['nkBasis','Asas Kadar yang Dimohon','area',{q:1,w:6}]]],just('nkJust','Justifikasi Permohonan Kadar Bayaran')]},
 /* off:1 = tidak aktif: kekal dalam senarai tetapi tidak boleh dibuka. Buang off:1 untuk mengaktifkannya semula. */
-{id:'t10',slug:'induk-komunikasi',grp:1,name:'Borang Permohonan Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',desc:'Satu cetakan 3 muka surat: borang permohonan yang diisi di sini, diikuti dua borang tuntutan kosong untuk diisi dengan tangan',title:'Borang Permohonan Kelulusan',fail:'Permohonan Alat Komunikasi',cat:'Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',app:'comm',pre:'c10',secs:[['Permohonan Terdahulu',[['c10Prev','Permohonan Pembayaran Balik Kemudahan Alat Komunikasi Sebelum Ini','sel',{q:1,w:3,full:1,o:[['pernah','Pernah memohon'],['belum','Belum pernah memohon']]}],['c10Last','Tarikh Kali Terakhir Membuat Permohonan','date',{q:1,w:3,full:1,if:()=>v('c10Prev')!=='belum'}]]],...commReq('c10')]},
+{id:'t10',slug:'induk-komunikasi',grp:1,name:'Borang Permohonan Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',desc:'Satu cetakan 3 muka surat: borang permohonan yang diisi di sini, diikuti dua borang tuntutan kosong untuk diisi dengan tangan',title:'Borang Permohonan Kelulusan',fail:'Permohonan Alat Komunikasi',cat:'Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',app:'comm',pre:'c10',secs:[['Permohonan Terdahulu',[['c10Prev','Permohonan Pembayaran Balik Kemudahan Alat Komunikasi Sebelum Ini','sel',{q:1,w:3,full:1,o:[['pernah','Pernah diluluskan'],['belum','Belum pernah diluluskan']]}],['c10Last','Tarikh Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi','date',{q:1,w:3,full:1,if:()=>v('c10Prev')!=='belum'}]]],...commReq('c10')]},
 {id:'t7',slug:'kelulusan-komunikasi',off:1,grp:1,name:'Kelulusan Pembelian / Caj Bulanan',desc:'Permohonan kelulusan sahaja, satu muka surat',title:'Borang Permohonan Kelulusan',cat:AKM,app:'comm',pre:'cm',secs:commReq('cm')},
 {id:'t8',slug:'tuntutan-alat',off:1,grp:1,name:'Tuntutan Bayaran Balik Alat',desc:'Tuntut semula harga belian alat komunikasi',title:'Borang Tuntutan Bayaran Balik',cat:KM,pre:'cl',secs:[
  ['Maklumat '+KM,[['clBrand','Jenama','text',{q:1,w:2}],['clModel','Model','text',{q:1,w:2}],['clSerial','No. Siri Telefon','text',{q:1,w:2}],['clPurchaseDate','Tarikh Beli','date',{q:1,w:2}],['clReceipt','No. Resit','text',{q:1,w:2}],['clPurchasePrice','Harga Belian (RM)','rm',{q:1,w:2}],['clClaimAmount','Jumlah Tuntutan (RM)','rm',{q:1,w:6,hi:1}]]],
@@ -535,6 +539,7 @@ function problem([id,,t,p]){
  if(id==='sgEmail'&&!/^\S+@\S+\.\S+$/.test(x))return'Semak semula alamat emel ini.';
  if(p.after&&v(p.after)&&x<v(p.after))return'Tarikh ini lebih awal daripada tarikh mula.';
  if(id==='c10Last'&&x>hariIni())return'Tarikh ini belum berlaku. Semak semula.';
+ if(id==='c10Last'&&tempoh24()?.sekat)return`Belum cukup ${TEMPOH_BULAN} bulan. Boleh memohon mulai ${tempoh24().mula}.`;
  if(id==='pkTo'&&pkSpan()>10)return'Tempoh program tidak boleh melebihi 10 hari.';
  if((id==='staffNo'||id==='uruStaff')&&!noStaf(x))return`No. staf mesti ${STAF_DIGIT} digit nombor.`;
  if(t==='tel'&&x.replace(/\D/g,'').length<4)return'Semak semula nombor ini.';
@@ -542,6 +547,10 @@ function problem([id,,t,p]){
 const noStaf=x=>{const n=x.replace(/\s/g,'');return new RegExp(`^\\d{${STAF_DIGIT}}$`).test(n)?n:''};
 const hariIni=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
 const noMohon=f=>{const n=noStaf(f.id==='t12'?uru('uruStaff'):v('staffNo')),d=dt(hariIni()).replace(/\D/g,'');return n?`${n}${d}-${KOD[f.id]}`:''};
+function tempoh24(){const x=v('c10Last');if(cur?.id!=='t10'||v('c10Prev')==='belum'||!dt(x)||x>hariIni())return null;
+ const [y,m,d]=x.split('-').map(Number),b=new Date(y,m-1+TEMPOH_BULAN,d),z=n=>String(n).padStart(2,'0'),mula=`${b.getFullYear()}-${z(b.getMonth()+1)}-${z(b.getDate())}`,ada=a=>a.some(i=>S.c10Purpose?.[i]);
+ if(hariIni()>=mula)return null;return{mula:dt(mula),lulus:dt(x),sekat:ada(SEKAT),ingat:ada(INGAT)}}
+const mesej24=t=>`Tarikh kelulusan terakhir ialah ${t.lulus}. Permohonan pembelian alat hanya boleh dibuat selepas ${TEMPOH_BULAN} bulan, iaitu mulai ${t.mula}.`;
 function status(f){const a=fieldsOf(f).filter(x=>x[3].q||problem(x)),m=a.filter(problem);return{total:a.length,done:a.length-m.length,missing:m}}
 
 /* ===================== PAPARAN SKRIN ===================== */
@@ -581,6 +590,7 @@ function openForm(f,review){
 function refresh(){const f=cur;if(!f)return;const c=calc(f.id),r=$('res'),who=pelulus(f,c),hh=f.id==='t2'&&c.x>0?hadHotel():null;
  if(r&&c.res)r.innerHTML=c.res.length?`<div class="res"><dl>${c.res.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>`:'';
  else if(r)r.innerHTML=(c.e||c.ready)?`<div class="res"><dl><div><dt${c.ready?' class="c1"':''}>${c.labels[0]}</dt><dd>${rm(c.e)}</dd></div>${c.ready?`<div><dt class="c2">${c.labels[1]}</dt><dd>${rm(c.q)}</dd></div><div><dt>${dalam(c)?'Dalam Kadar dengan lebihan sebanyak':'Lebih Kadar'}</dt><dd>${rm(Math.abs(c.x))}</dd></div><div><dt>${dalam(c)?'Peratus lebihan dalam kadar':'Peratus Lebih Kadar'}</dt><dd>${pc(Math.abs(c.x),c.e)}</dd></div>`:''}</dl>${c.ready?`<p class="cmpline">${banding(c)}, maka <b>${dalam(c)?'Dalam Kadar':'Lebih Kadar'}</b>.</p>`:''}${c.ready&&!dalam(c)?`<div class="bar" aria-hidden="true"><i style="width:${c.e/c.q*100}%"></i><i style="width:${c.x/c.q*100}%"></i></div>`:''}${dalam(c)?'<p class="note ok">Kadar ini masih dalam kelayakan. Semak sama ada permohonan lebih kadar benar-benar diperlukan.</p>':''}${hh?`<p style="margin-top:12px"><b>Pelulus: Naib Canselor, dengan sokongan Bendahari</b><br>Had ${hh.had}%, iaitu sehingga ${rm(hh.max)} semalam.</p>${hh.over?`<p class="note">Caj ini melebihi had yang boleh diluluskan Naib Canselor.</p>`:''}`:''}${who==='P'&&c.ready?`<p style="margin-top:12px"><b>Peringkat PTj sahaja</b><br>Permohonan ini dalam kadar, jadi tidak perlu ulasan Zon Kewangan, Bendahari atau Naib Canselor.</p>`:c.who?`<p style="margin-top:12px"><b>Pelulus: ${WHO[c.who][0]}</b><br>${WHO[c.who][1]}</p>`:''}${who&&who!=='P'&&f.had?`<p style="margin-top:12px"><b>Pelulus: ${who==='B'?'Bendahari':'Naib Canselor, dengan sokongan Bendahari'}</b><br>Lebihan keseluruhan ${who==='B'?'tidak melebihi':'melebihi'} ${f.had}%.</p>`:''}</div>`:'';
+ const t24=tempoh24();document.body.classList.toggle('sekat',!!t24?.sekat);if(t24)c.notes.push(t24.sekat?mesej24(t24)+' Borang ini tidak boleh dicetak buat masa ini.':t24.ingat?mesej24(t24)+' Bagi kes kehilangan atau kerosakan, nyatakan sebabnya dengan jelas dalam justifikasi.':'');c.notes=c.notes.filter(Boolean);
  $('notes').innerHTML=c.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('');
  if(f.id==='t4')MEALS.forEach(([,rows],i)=>{const g=foodSum(rows);$('g_'+i).textContent=g.q?rm(g.q):'';for(const [k,,rt] of rows){const s=S.food[k]||{},n=num(s.n),q=num(s.rate),x=n*(q-rt);$('o_'+k).textContent=n&&q?`${rm(n*q)}, ${x>0?'lebih '+rm(x):x<0?'kurang '+rm(-x):'ikut kadar'}`:''}});
  for(const x of fieldsOf(f)){const e=$('e_'+x[0]),el=$(x[0]);if(!e)continue;const m=touched.has(x[0])?problem(x):'';e.textContent=m;if(!['checks','food','cust'].includes(x[2]))el.setAttribute('aria-invalid',!!m);if(x[3].after)el.min=v(x[3].after);if(x[3].other)$('w_'+x[0]).hidden=!S[x[0]]?.[x[3].other[0]]}
@@ -659,7 +669,7 @@ const dlg=$('dlg');
 function ask(title,body,btns){dlg.innerHTML=`<h2 id="dlgT">${title}</h2>${body}<div class="row">${btns.map(([l,c],i)=>`<button class="btn ${c}" data-b="${i}">${l}</button>`).join('')}</div>`;dlg.onclick=e=>{const b=e.target.closest('[data-b]');if(b){dlg.close();btns[b.dataset.b][2]?.()}};dlg.showModal()}
 function toast(t){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3500)}
 function doPrint(){const old=document.title;document.title=`${cur.fail||cur.name} ${v(cur.id==='t12'?'sgName':'applicant')}`.replace(/[\\/:*?"<>|]+/g,'-').trim();flush();addEventListener('afterprint',()=>{document.title=old},{once:true});window.print()}
-function tryPrint(){const f=cur,m=status(f).missing;if(!m.length)return doPrint();
+function tryPrint(){const f=cur,m=status(f).missing,t=tempoh24();if(t?.sekat)return ask('Belum layak memohon',`<p>${mesej24(t)}</p><p>Jika permohonan ini untuk caj bulanan sahaja, tukar Tujuan Permohonan.</p>`,[['Kembali ke borang','']]);if(!m.length)return doPrint();
  ask(`${m.length} perkara perlu disemak`,`<ul>${m.map(x=>{const e=problem(x);return`<li><b>${esc(x[1].replace(/:$/,''))}</b>${e==='Medan ini belum diisi.'?'':': '+esc(e)}</li>`}).join('')}</ul><p>Medan kosong akan dicetak sebagai ruang untuk ditulis tangan.</p>`,[['Cetak juga','alt',doPrint],['Lengkapkan dahulu','',()=>{m.forEach(x=>touched.add(x[0]));const go=()=>{refresh();const e=$(m[0][0]);e.focus({preventScroll:true});e.scrollIntoView({block:'center'})};if(document.body.classList.contains('review')){addEventListener('hashchange',()=>setTimeout(go),{once:true});location.hash=f.slug}else go()}]])}
 const acts={print:tryPrint,
  backup(){flush();const a=document.createElement('a'),d=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`Sandaran_Borang_Kadar_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
