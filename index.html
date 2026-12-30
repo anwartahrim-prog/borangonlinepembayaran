@@ -150,7 +150,7 @@ dialog .row{margin-top:18px;justify-content:flex-end}
 .paper *{font-family:Arial,Helvetica,sans-serif}
 .p-head{display:grid;grid-template-columns:34mm 1fr;gap:5mm;align-items:center;border-bottom:.7mm solid #1d3a8a;padding-bottom:2.2mm}
 .p-head img{width:34mm;display:block}
-.p-head{position:relative}.p-head .nop{position:absolute;right:0;top:-5.2mm;font-size:8.5pt;font-weight:700;line-height:1.2;text-transform:none}
+.p-head{position:relative}.p-head .nop{position:absolute;right:0;top:-5.2mm;font-size:8.5pt;font-weight:700;line-height:1.2;text-transform:none}.p-head .nop.ctk{right:auto;left:0;font-weight:400}
 .p-head h1{font-size:12.5pt;line-height:1.2;color:#1d3a8a}
 .p-head p{font-size:9.5pt;font-weight:700;line-height:1.3;margin-top:1mm}
 .p-sec{margin-top:2.1mm;border:.25mm solid #8b99bd;border-radius:1.2mm;overflow:hidden}
@@ -216,7 +216,7 @@ dialog .row{margin-top:18px;justify-content:flex-end}
 .p-break{break-before:page;margin-top:8mm;border-top:1px dashed #b5bfd8;padding-top:5mm}
 .man .p-f{min-height:13mm;padding-top:1.2mm}.man .p-f.area{min-height:19mm}.man .p-sign div{height:22mm}.man .p-c .ln{height:6mm;margin:0 0 2mm 5.4mm}
 
-@page{size:A4 portrait;margin:10mm 11mm 12mm;@top-right{font:700 8.5pt Arial,Helvetica,sans-serif;color:#111;vertical-align:bottom;padding-bottom:1.6mm;white-space:nowrap}@bottom-right{content:"Muka surat " counter(page) " / " counter(pages);font:7pt Arial,Helvetica,sans-serif;color:#4a5575}}
+@page{size:A4 portrait;margin:10mm 11mm 12mm;@top-left{font:8.5pt Arial,Helvetica,sans-serif;color:#111;vertical-align:bottom;padding-bottom:1.6mm;white-space:nowrap}@top-right{font:700 8.5pt Arial,Helvetica,sans-serif;color:#111;vertical-align:bottom;padding-bottom:1.6mm;white-space:nowrap}@bottom-right{content:"Muka surat " counter(page) " / " counter(pages);font:7pt Arial,Helvetica,sans-serif;color:#4a5575}}
 @media print{
  .p-head .nop{display:none}body.nomb .p-head .nop{display:block;top:0}body.nomb .p-head{padding-top:4.5mm}
  html,body{background:#fff}
@@ -582,14 +582,17 @@ function refresh(){const f=cur;if(!f)return;const c=calc(f.id),r=$('res'),who=pe
  if(f.id==='t12')liveSg();
  if(f.id==='t11')livePk();
  const s=status(f);$('pt').textContent=s.missing.length?`${s.done} daripada ${s.total} medan wajib lengkap`:'Lengkap, sedia dicetak';$('pb').style.width=s.done/s.total*100+'%';
- noP=noMohon(f);$('nop').textContent=`@page{@top-right{content:"No. Permohonan: ${noP||'____________________'}"}}`;
- $('paper').innerHTML=paper(f,c);fit()}
+ noP=noMohon(f);$('paper').innerHTML=paper(f,c);capMasa();fit()}
 function fit(){const p=$('paper'),b=$('fit');if(!p||!b||!b.clientWidth)return;const k=Math.min(1,b.clientWidth/p.offsetWidth);p.style.transform=`scale(${k})`;b.style.height=p.offsetHeight*k+'px'}
 addEventListener('resize',fit);
 
 /* ===================== DOKUMEN CETAKAN ===================== */
 let noP='';
-const nop=()=>`<div class="nop">No. Permohonan: ${noP||'____________________'}</div>`;
+/* Atas kiri: tarikh dan masa dicetak (dikemas kini sebaik sahaja pencetakan bermula). Atas kanan: no. permohonan. */
+const masaCetak=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`Dicetak: ${dt(hariIni())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+function capMasa(){const m=masaCetak();$('nop').textContent=`@page{@top-left{content:"${m}"}@top-right{content:"No. Permohonan: ${noP||'____________________'}"}}`;document.querySelectorAll('#paper .ctk').forEach(e=>{e.textContent=m})}
+addEventListener('beforeprint',()=>{if(cur)capMasa()});
+const nop=()=>`<div class="nop ctk"></div><div class="nop">No. Permohonan: ${noP||'____________________'}</div>`;
 /* Pelayar tanpa sokongan kotak jidar @page mencetak nombor di atas kepala borang. */
 const nomb='CSSMarginRule' in window?'':' nomb';
 const tb=on=>`<i class="tb${on?' on':''}"></i>`;
