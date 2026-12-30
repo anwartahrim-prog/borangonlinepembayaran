@@ -279,7 +279,8 @@ const TEMPOH_BULAN=24, SEKAT=[0,2], INGAT=[3,4];
 /* Permohonan Terdahulu hanya diperlukan apabila tujuan yang ditanda melibatkan alat */
 const libatAlat=()=>[...SEKAT,...INGAT].some(i=>S.c10Purpose?.[i]);
 /* Borang tuntutan yang dicetak bersama: t8 bagi tujuan yang melibatkan alat, t9 bagi caj bulanan */
-const lampiran=()=>[...(libatAlat()?['t8']:[]),...([1,2].some(i=>S.c10Purpose?.[i])?['t9']:[])];
+const libatCaj=()=>[1,2].some(i=>S.c10Purpose?.[i]), adaBil=()=>!!S.c10Bil?.[0];
+const lampiran=()=>[...(libatAlat()?['t8']:[]),...(libatCaj()?['t9']:[])];
 /* Kedudukan dalam PURPOSE yang tidak boleh dipilih. Kosongkan senarai ini untuk mengaktifkannya semula. */
 const TUJUAN_OFF=[2,3,4];
 const commReq=p=>[['Butiran Permohonan',[[p+'Purpose','Tujuan Permohonan','checks',{q:1,o:PURPOSE,off:TUJUAN_OFF}],[p+'Justification','Justifikasi Permohonan','area',{q:1,w:6}]]]];
@@ -319,7 +320,9 @@ const FORMS=[
 {id:'t6',slug:'tiada-kadar',grp:0,name:'Tiada Kadar dalam PKPU',desc:'Bayaran yang belum ada kadar rasmi',title:'Borang Permohonan Kelulusan',cat:'Tiada Kadar dalam PKPU',app:'std',lulus:'NC',secs:[prog('nk',1),fund('nk'),
  ['Maklumat Kadar yang Dimohon',[['nkRequested','Bayaran Kadar yang Dimohon (RM)','rm',{q:1,w:6,full:1,hi:1}],['nkBasis','Asas Kadar yang Dimohon','area',{q:1,w:6}]]],just('nkJust','Justifikasi Permohonan Kadar Bayaran')]},
 /* off:1 = tidak aktif: kekal dalam senarai tetapi tidak boleh dibuka. Buang off:1 untuk mengaktifkannya semula. */
-{id:'t10',slug:'induk-komunikasi',grp:1,name:'Borang Permohonan Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',desc:'Cetakan mengikut Tujuan Permohonan: borang permohonan yang diisi di sini, diikuti borang tuntutan kosong yang berkaitan untuk diisi dengan tangan',title:'Borang Permohonan Kelulusan',fail:'Permohonan Alat Komunikasi',cat:'Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',app:'comm',pre:'c10',secs:[...commReq('c10'),['Permohonan Terdahulu',[['c10Prev','Permohonan Pembayaran Balik Kemudahan Alat Komunikasi Sebelum Ini','sel',{q:1,w:3,full:1,o:[['pernah','Pernah diluluskan'],['belum','Belum pernah diluluskan']]}],['c10Last','Tarikh Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi','date',{q:1,w:3,full:1,if:()=>v('c10Prev')!=='belum'}]],libatAlat]]},
+{id:'t10',slug:'induk-komunikasi',grp:1,name:'Borang Permohonan Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',desc:'Cetakan mengikut Tujuan Permohonan: borang permohonan yang diisi di sini, diikuti borang tuntutan kosong yang berkaitan untuk diisi dengan tangan',title:'Borang Permohonan Kelulusan',fail:'Permohonan Alat Komunikasi',cat:'Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',app:'comm',pre:'c10',secs:[...commReq('c10'),['Permohonan Terdahulu',[['c10Prev','Permohonan Pembayaran Balik Kemudahan Alat Komunikasi Sebelum Ini','sel',{q:1,w:3,full:1,o:[['pernah','Pernah diluluskan'],['belum','Belum pernah diluluskan']]}],['c10Last','Tarikh Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi','date',{q:1,w:3,full:1,if:()=>v('c10Prev')!=='belum'}]],libatAlat],
+ ['Kelulusan Bayaran Bil Bulanan Terdahulu',[['c10Bil','Tanda jika berkenaan','checks',{o:['Pernah mendapat kelulusan bayaran bil bulanan sebelum ini'],ekor:()=>adaBil()?`. Tarikh kelulusan: <b>${dt(v('c10BilDate'))||'____________'}</b>`:''}],
+  ['c10BilDate','Tarikh Kelulusan Bayaran Bil Bulanan','date',{q:1,full:1,skrin:1,if:adaBil}]],libatCaj]]},
 {id:'t7',slug:'kelulusan-komunikasi',off:1,grp:1,name:'Kelulusan Pembelian / Caj Bulanan',desc:'Permohonan kelulusan sahaja, satu muka surat',title:'Borang Permohonan Kelulusan',cat:AKM,app:'comm',pre:'cm',secs:commReq('cm')},
 {id:'t8',slug:'tuntutan-alat',off:1,grp:1,name:'Tuntutan Bayaran Balik Alat',desc:'Tuntut semula harga belian alat komunikasi',title:'Borang Tuntutan Bayaran Balik',cat:KM,pre:'cl',secs:[
  ['Maklumat '+KM,[['clBrand','Jenama','text',{q:1,w:2}],['clModel','Model','text',{q:1,w:2}],['clSerial','No. Siri Telefon','text',{q:1,w:2}],['clPurchaseDate','Tarikh Beli','date',{q:1,w:2}],['clReceipt','No. Resit','text',{q:1,w:2}],['clPurchasePrice','Harga Belian (RM)','rm',{q:1,w:2}],['clClaimAmount','Jumlah Tuntutan (RM)','rm',{q:1,w:6,hi:1}]]],
@@ -537,7 +540,7 @@ function problem([id,,t,p]){
  if(t==='cust')return CUST[id].problem();
  if(t==='food'){const ks=MEALS.flatMap(m=>m[1].map(r=>r[0])).filter(filled);if(!ks.length)return'Isi sekurang-kurangnya satu hidangan.';
   return ks.some(k=>!(num(S.food[k].n)>0&&num(S.food[k].rate)>0))?'Ada hidangan yang belum lengkap bilangan peserta atau kadarnya.':''}
- if(t==='checks'){const a=S[id]||[];if(!a.some(Boolean))return'Tanda sekurang-kurangnya satu.';return p.other&&a[p.other[0]]&&!v(p.other[1])?'Nyatakan butiran lain-lain.':''}
+ if(t==='checks'){const a=S[id]||[];if(!a.some(Boolean))return p.q?'Tanda sekurang-kurangnya satu.':'';return p.other&&a[p.other[0]]&&!v(p.other[1])?'Nyatakan butiran lain-lain.':''}
  const x=v(id);
  if(!x)return p.q?'Medan ini belum diisi.':'';
  if((t==='rm'||t==='num')&&(bad(x)||(num(x)===0&&!p.zero)))return'Masukkan angka lebih daripada 0.';
@@ -545,7 +548,7 @@ function problem([id,,t,p]){
  if(id==='sgLump'&&num(x)>SGMAX)return`Jumlah lump sum tidak boleh melebihi ${rm(SGMAX)}.`;
  if(id==='sgEmail'&&!/^\S+@\S+\.\S+$/.test(x))return'Semak semula alamat emel ini.';
  if(p.after&&v(p.after)&&x<v(p.after))return'Tarikh ini lebih awal daripada tarikh mula.';
- if(id==='c10Last'&&x>hariIni())return'Tarikh ini belum berlaku. Semak semula.';
+ if((id==='c10Last'||id==='c10BilDate')&&x>hariIni())return'Tarikh ini belum berlaku. Semak semula.';
  if(id==='c10Last'&&tempoh24()?.sekat)return`Belum cukup ${TEMPOH_BULAN} bulan. Boleh memohon mulai ${tempoh24().mula}.`;
  if(id==='pkTo'&&pkSpan()>10)return'Tempoh program tidak boleh melebihi 10 hari.';
  if((id==='staffNo'||id==='uruStaff')&&!noStaf(x))return`No. staf mesti ${STAF_DIGIT} digit nombor.`;
@@ -633,7 +636,7 @@ const banding=c=>{const d=cents(c.x),n=x=>rm(x).replace(' ','\u00a0');return`<sp
 const jalur=c=>c.ready?`<div class="p-cmp"><div>${banding(c)}</div><strong>${dalam(c)?'Dalam Kadar':'Lebih Kadar'}</strong></div>`:'';
 function grid(fs,c,blank){const rows=[[]];let u=0;for(const f of fs){const w=f[3].w||3;if(u+w>6){rows.push([]);u=0}rows.at(-1).push([f,w]);u+=w}
  return rows.map((r,ri)=>`<div class="p-g" style="grid-template-columns:${r.map(x=>`minmax(0,${x[1]}fr)`).join(' ')}">${r.map(([f],i)=>{const [lb,tx]=cell(f,c,blank);return`<div class="p-f${i===r.length-1?' r':''}${ri===rows.length-1?' b':''}${f[3].hi?' hi':''}${cmpCls(f[0],c,blank)}${!blank&&dalam(c)&&(XL.test(f[0])||XP.test(f[0]))?' dk':''}${f[2]==='area'?' area':''}"><b>${esc(lb)}</b><span>${esc(tx)}</span></div>`}).join('')}</div>`).join('')}
-function checks([id,l,,p],lead,man){const a=S[id]||[];return`<div class="p-c">${lead?`<p><b>${esc(l)}</b></p>`:''}${p.o.map((o,i)=>p.off?.includes(i)?'':`<p>${tb(a[i])}<span>${esc(o)}</span></p>${p.other?.[0]===i&&a[i]&&v(p.other[1])?`<u>${esc(v(p.other[1]))}</u>`:''}${man&&p.other?.[0]===i?ln(1):''}`).join('')}</div>`}
+function checks([id,l,,p],lead,man){const a=S[id]||[];return`<div class="p-c">${lead?`<p><b>${esc(l)}</b></p>`:''}${p.o.map((o,i)=>p.off?.includes(i)?'':`<p>${tb(a[i])}<span>${esc(o)}${p.ekor?.()||''}</span></p>${p.other?.[0]===i&&a[i]&&v(p.other[1])?`<u>${esc(v(p.other[1]))}</u>`:''}${man&&p.other?.[0]===i?ln(1):''}`).join('')}</div>`}
 const lebih=o=>`<td>${cents(o.x)<0?'Dalam kadar<br>':''}${rm(Math.abs(o.x))}</td><td>${pc(Math.abs(o.x),o.e)||'–'}</td>`;
 function foodTable(c){const line=(a,o,cl)=>{const k=n=>cl==='tot'&&c.ready?` class="cmp cmp${n}"`:'';return`<tr class="${cl}"><td colspan="4">${a}</td><td${k(1)}>${rm(o.e)}</td><td${k(2)}>${rm(o.q)}</td>${lebih(o)}</tr>`};
  const gs=MEALS.map(([n,r])=>[n,r.filter(x=>filled(x[0]))]).filter(g=>g[1].length),cs=gs.filter(g=>/^C/.test(g[0]));
@@ -668,7 +671,7 @@ function paperSg(f,c){const logo=document.querySelector('.top img').src,a=v('sgA
 function paper(f,c,man){if(f.id==='t12')return paperSg(f,c);const logo=document.querySelector('.top img').src;
  return`<div class="p-head">${nop()}<img src="${logo}" alt=""><div><h1>Universiti Teknikal Malaysia Melaka</h1><p>${f.title}<br>${f.cat}</p></div></div>
  <section class="p-sec"><h2>A. Maklumat Pemohon${man?' (Diisi Secara Manual)':''}</h2>${grid(f.person,c)}</section>
- <section class="p-sec"><h2>${f.app?'B. Maklumat Permohonan':'B. Butiran Tuntutan'}</h2>${f.secs.filter(adaSec).map(([h,x])=>{if(Array.isArray(x))x=x.filter(aktif);if(CUST[x])return`<h3>${h}</h3>${CUST[x].paper()}`;const only=x!=='food'&&x.length===1&&x[0][2]!=='checks';return(only?'':`<h3>${h}</h3>`)+(x==='food'?foodTable(c)+jalur(c):x[0][2]==='checks'?checks(x[0],h!=='Sebab Permohonan',man)+(x.length>1?`<div style="border-top:.2mm solid #cdd4e5">${grid(x.slice(1),c)}</div>`:''):(only?'<div style="border-top:.2mm solid #b5bfd8"></div>':'')+grid(x,c)+(x.some(y=>XL.test(y[0]))?jalur(c):''))}).join('')}</section>
+ <section class="p-sec"><h2>${f.app?'B. Maklumat Permohonan':'B. Butiran Tuntutan'}</h2>${f.secs.filter(adaSec).map(([h,x])=>{if(Array.isArray(x))x=x.filter(y=>aktif(y)&&!y[3].skrin);if(CUST[x])return`<h3>${h}</h3>${CUST[x].paper()}`;const only=x!=='food'&&x.length===1&&x[0][2]!=='checks';return(only?'':`<h3>${h}</h3>`)+(x==='food'?foodTable(c)+jalur(c):x[0][2]==='checks'?checks(x[0],h!=='Sebab Permohonan'&&!x[0][3].ekor,man)+(x.length>1?`<div style="border-top:.2mm solid #cdd4e5">${grid(x.slice(1),c)}</div>`:''):(only?'<div style="border-top:.2mm solid #b5bfd8"></div>':'')+grid(x,c)+(x.some(y=>XL.test(y[0]))?jalur(c):''))}).join('')}</section>
  ${f.akuan?AKUAN:''}${sign(f.two)}${approvals(f,c)}${f.id==='t10'?lampiran().map(kosong).join(''):''}`}
 
 /* ===================== TINDAKAN ===================== */
