@@ -204,7 +204,7 @@ dialog .row{margin-top:18px;justify-content:flex-end}
 .sg{display:grid;grid-template-columns:1.6fr 1fr;gap:3mm;margin-top:1.8mm}
 .sg div{height:12.8mm;border-bottom:.2mm solid #8a8a8a}
 .p-app.one .in{display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm;padding:2.4mm 2.5mm}
-.p-app.one .ln{height:8.5mm}.p-app.one .sg div{height:19mm}
+.p-app.one .ln{height:7.6mm}.p-app.one .sg div{height:15.5mm}
 .nc p{display:grid;grid-template-columns:27mm repeat(3,auto) 1fr;gap:3mm;align-items:center;font-size:8pt;margin:0 0 1.8mm 5mm}
 .nc p span{display:inline-flex;gap:1.4mm;align-items:center}
 .nc .o{margin-left:5mm;font-size:8pt}
@@ -308,7 +308,7 @@ const FORMS=[
 {id:'t6',slug:'tiada-kadar',grp:0,name:'Tiada Kadar dalam PKPU',desc:'Bayaran yang belum ada kadar rasmi',title:'Borang Permohonan Kelulusan',cat:'Tiada Kadar dalam PKPU',app:'std',lulus:'NC',secs:[prog('nk',1),fund('nk'),
  ['Maklumat Kadar yang Dimohon',[['nkRequested','Bayaran Kadar yang Dimohon (RM)','rm',{q:1,w:6,full:1,hi:1}],['nkBasis','Asas Kadar yang Dimohon','area',{q:1,w:6}]]],just('nkJust','Justifikasi Permohonan Kadar Bayaran')]},
 /* off:1 = tidak aktif: kekal dalam senarai tetapi tidak boleh dibuka. Buang off:1 untuk mengaktifkannya semula. */
-{id:'t10',slug:'induk-komunikasi',grp:1,name:'Borang Permohonan Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',desc:'Satu cetakan 3 muka surat: borang permohonan yang diisi di sini, diikuti dua borang tuntutan kosong untuk diisi dengan tangan',title:'Borang Permohonan Kelulusan',fail:'Permohonan Alat Komunikasi',cat:'Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',app:'comm',pre:'c10',secs:commReq('c10')},
+{id:'t10',slug:'induk-komunikasi',grp:1,name:'Borang Permohonan Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',desc:'Satu cetakan 3 muka surat: borang permohonan yang diisi di sini, diikuti dua borang tuntutan kosong untuk diisi dengan tangan',title:'Borang Permohonan Kelulusan',fail:'Permohonan Alat Komunikasi',cat:'Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',app:'comm',pre:'c10',secs:[['Permohonan Terdahulu',[['c10Prev','Permohonan Pembayaran Balik Kemudahan Alat Komunikasi Sebelum Ini','sel',{q:1,w:3,full:1,o:[['pernah','Pernah memohon'],['belum','Belum pernah memohon']]}],['c10Last','Tarikh Kali Terakhir Membuat Permohonan','date',{q:1,w:3,full:1,if:()=>v('c10Prev')!=='belum'}]]],...commReq('c10')]},
 {id:'t7',slug:'kelulusan-komunikasi',off:1,grp:1,name:'Kelulusan Pembelian / Caj Bulanan',desc:'Permohonan kelulusan sahaja, satu muka surat',title:'Borang Permohonan Kelulusan',cat:AKM,app:'comm',pre:'cm',secs:commReq('cm')},
 {id:'t8',slug:'tuntutan-alat',off:1,grp:1,name:'Tuntutan Bayaran Balik Alat',desc:'Tuntut semula harga belian alat komunikasi',title:'Borang Tuntutan Bayaran Balik',cat:KM,pre:'cl',secs:[
  ['Maklumat '+KM,[['clBrand','Jenama','text',{q:1,w:2}],['clModel','Model','text',{q:1,w:2}],['clSerial','No. Siri Telefon','text',{q:1,w:2}],['clPurchaseDate','Tarikh Beli','date',{q:1,w:2}],['clReceipt','No. Resit','text',{q:1,w:2}],['clPurchasePrice','Harga Belian (RM)','rm',{q:1,w:2}],['clClaimAmount','Jumlah Tuntutan (RM)','rm',{q:1,w:6,hi:1}]]],
@@ -534,6 +534,7 @@ function problem([id,,t,p]){
  if(id==='sgLump'&&num(x)>SGMAX)return`Jumlah lump sum tidak boleh melebihi ${rm(SGMAX)}.`;
  if(id==='sgEmail'&&!/^\S+@\S+\.\S+$/.test(x))return'Semak semula alamat emel ini.';
  if(p.after&&v(p.after)&&x<v(p.after))return'Tarikh ini lebih awal daripada tarikh mula.';
+ if(id==='c10Last'&&x>hariIni())return'Tarikh ini belum berlaku. Semak semula.';
  if(id==='pkTo'&&pkSpan()>10)return'Tempoh program tidak boleh melebihi 10 hari.';
  if((id==='staffNo'||id==='uruStaff')&&!noStaf(x))return`No. staf mesti ${STAF_DIGIT} digit nombor.`;
  if(t==='tel'&&x.replace(/\D/g,'').length<4)return'Semak semula nombor ini.';
