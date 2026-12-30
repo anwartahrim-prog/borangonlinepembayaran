@@ -290,12 +290,12 @@ const FORMS=[
 {id:'t3',slug:'penceramah',grp:0,name:'Sagu Hati Penceramah / Fasilitator',desc:'Bayaran melebihi kadar sejam penceramah atau fasilitator sambilan',title:LK,cat:'Bayaran Sagu Hati Penceramah / Fasilitator',app:'std',lulus:'B',secs:[prog('sp'),fund('sp'),
  ['Maklumat Kategori dan Kadar Bayaran',[['spName','Nama Penceramah / Fasilitator','text',{q:1,w:3}],['spAgency','PTj / Agensi','text',{q:1,w:3}],['spCategory','Kategori Elaun','sel',{q:1,w:2,o:Object.keys(SPEAK)}],['spGrade','Gred / Kumpulan','sel',{q:1,w:4,o:SPGRED}],['spHours','Bilangan Jam Bayaran','num',{q:1,w:2,step:.5}],['spRate','Kelayakan Bayaran (RM/Jam)','calc',{w:2}],['spEligible','Jumlah Kelayakan Bayaran (RM)','calc',{w:2}],['spRequested','Jumlah Bayaran yang Dipohon (RM)','rm',{q:1,w:2}],['spExcess','Lebih Kadar (RM)','calc',{w:2,hi:1}],['spPct','Peratus Lebih Kadar (%)','calc',{w:2,hi:1}]]],just('spJust')]},
 {id:'t12',slug:'saguhati-penceramah',grp:2,name:'Bayaran Saguhati Penceramah',desc:'Tuntutan penceramah atau fasilitator sektor kerajaan, sektor swasta dan individu, termasuk perjalanan',secs:[
- ['Lantikan Sebagai',[['sgAs','Lantikan Sebagai','sel',{q:1,w:6,full:1,o:Object.entries(SGL),hint:'Pilih dahulu. Medan dan kadar di bawah dipaparkan mengikut pilihan ini.'}]]],
+ ['Bayaran Saguhati Sebagai',[['sgAs','Bayaran Saguhati Sebagai','sel',{q:1,w:6,full:1,o:Object.entries(SGL),hint:'Pilih dahulu. Medan dan kadar di bawah dipaparkan mengikut pilihan ini.'}]]],
  [()=>'Maklumat '+(v('sgAs')==='fKer'?'Fasilitator':'Penceramah'),[['sgName','Nama','text',{q:1,w:6,full:1}],['sgIc','No. Kad Pengenalan','text',{q:1,w:3,hint:'Disimpan pada peranti ini sahaja. Jika menggunakan komputer kongsi, padam data selepas mencetak.'}],['sgPhone','No. Telefon','tel',{q:1,w:3}],['sgPosition','Jawatan','text',{q:1,w:3}],['sgAgency','Agensi / Syarikat','text',{q:1,w:3}],
   ['sgGrade','Gred','sel',{q:1,w:6,full:1,o:SPGRED,if:()=>sgKer()}],['sgTop','Kategori Pengurusan Tertinggi','sel',{q:1,w:6,full:1,o:[['A','Utama/Khas A dan ke atas'],['BC','Utama/Khas B dan C']],hint:'Menentukan jenis bilik hotel yang layak dituntut.',if:()=>sgKer()&&v('sgGrade')==='top'}],['sgEdu','Pendidikan Tertinggi','sel',{q:1,w:6,full:1,o:Object.entries(SGEDU).map(([k,x])=>[k,x[0]]),if:()=>!sgKer()}],
   ['sgEmail','Emel','text',{q:1,w:6,full:1}],['sgBank','Nama Bank','text',{q:1,w:3}],['sgAcc','No. Akaun Bank','text',{q:1,w:3}],['sgAddress','Alamat Untuk Dihubungi','area',{q:1,w:6}]],()=>!!v('sgAs')],
- [()=>'Kenyataan Tuntutan '+(SGL[v('sgAs')]||''),[['sgOrg','Nama Penganjur','text',{q:1,w:6,full:1}],['sgLump','Jumlah Lump Sum yang Dituntut (RM)','rm',{q:1,w:6,full:1,hint:'Maksimum RM 5,000.00, sudah termasuk kos perjalanan dan penginapan.',if:()=>v('sgAs')==='pInd'}]],()=>!!v('sgAs')],
- [()=>v('sgAs')==='fKer'?'Sesi Fasilitator':'Sesi Ceramah','sgses',()=>!!v('sgAs')],
+ ['Bayaran Lump Sum',[['sgLump','Jumlah Lump Sum yang Dituntut (RM)','rm',{q:1,w:6,full:1,hint:'Maksimum RM 5,000.00, sudah termasuk kos perjalanan dan penginapan.'}]],()=>v('sgAs')==='pInd'],
+ [()=>'Kenyataan Tuntutan '+(SGL[v('sgAs')]||''),'sgses',()=>!!v('sgAs')],
  ['Kenyataan Tuntutan Perjalanan','sgtrip',()=>!!v('sgAs')&&v('sgAs')!=='pInd'],
  ['Jumlah Tuntutan',[['sgTotal','Jumlah Keseluruhan Tuntutan (RM)','calc',{w:6,hi:1}]],()=>!!v('sgAs')]]},
 {id:'t4',slug:'jamuan',grp:0,name:'Jamuan Makan Minum',desc:'Mesyuarat atau bengkel tidak berpakej',title:LK,cat:'Kadar Jamuan Makan Minum bagi Mesyuarat/Bengkel (Tidak Berpakej)',app:'std',had:50,secs:[prog('fd',1),fund('fd'),['Maklumat Kadar Jamuan dan Pengiraan','food'],just('fdJust')]},
@@ -321,8 +321,9 @@ const FORMS=[
 const KOD={t2:'INP',t3:'CRM',t4:'JMN',t11:'PKJ',t5:'LLN',t6:'TKD',t10:'KOM',t12:'SGH'};
 const STAF_DIGIT=5, STAF_HINT=`${STAF_DIGIT} digit, digunakan untuk no. permohonan.`;
 const URU='Maklumat Urusetia/Penganjur di PTj (Diisi oleh Staf)';
+const SGPROG=['sgProgram','Nama Program/Aktiviti','text',{q:1,w:6,full:1}];
 const PERSON=[['ptj','PTj','text',{q:1,w:3}],['applicant','Nama Pemohon','text',{q:1,w:3,ac:'name'}],['staffNo','No. Staf','text',{q:1,w:3,hint:STAF_HINT}],['phone','No. Telefon','tel',{q:1,w:3,ac:'tel'}]];
-for(const f of FORMS){const tp=['tp_'+f.id,'Tarikh Permohonan','date',{q:1,w:3}];f.person=[...(f.id==='t12'?PERSON.map(x=>x[0]==='applicant'?[x[0],'Nama Urusetia / Penganjur',x[2],x[3]]:x):PERSON),...(f.pre?officer(f.pre):[]),tp]}
+for(const f of FORMS){const tp=['tp_'+f.id,'Tarikh Permohonan','date',{q:1,w:3}];f.person=[...(f.id==='t12'?PERSON.map(x=>x[0]==='applicant'?[x[0],'Nama Urusetia / Penganjur',x[2],x[3]]:x):PERSON),...(f.pre?officer(f.pre):[]),tp,...(f.id==='t12'?[SGPROG]:[])]}
 
 /* ===================== DATA ===================== */
 const KEY='borang_kadar_lain_v2', $=i=>document.getElementById(i), app=$('app');
@@ -409,7 +410,7 @@ const PKK=['pkdays','pkstay','pkmeal'];
 const D=['tarikh','Tarikh','date',{}],CAJ=(l='Caj Dibayar (RM)')=>['caj',l,'rm',{}],RESIT=['resit','No. Resit (sila lampirkan)','text',{}];
 const isH=r=>r.jenis!=='Lojing';
 const SGROW={
- ses:{n:'Sesi',add:'Tambah sesi',f:[D,['tajuk','Tajuk / Nama Program','text',{}],['mula','Masa Mula','time',{}],['tamat','Masa Tamat','time',{}]],amt:r=>v('sgAs')==='pInd'?0:sgJam(r)*sgRate()},
+ ses:{n:'Sesi',add:'Tambah sesi',f:[D,['tajuk','Tajuk','text',{}],['mula','Masa Mula','time',{}],['tamat','Masa Tamat','time',{}]],amt:r=>v('sgAs')==='pInd'?0:sgJam(r)*sgRate()},
  jalan:{h:'Elaun Perjalanan Kenderaan',n:'Perjalanan',add:'Tambah perjalanan',f:[D,['kend','Kenderaan','sel',{o:Object.keys(SGKM)}],['mula','Destinasi Mula','text',{}],['tiba','Destinasi Tiba','text',{}],['km','Jarak (km)','num',{}]],amt:r=>sgKm().get(r)?.jum||0,
   t:[['Tarikh',r=>dt(r.tarikh)],['Destinasi Mula',r=>r.mula],['Destinasi Tiba',r=>r.tiba],['Kenderaan',r=>r.kend],['Jarak (km)',r=>num(r.km)||''],['Kadar (RM/km)',r=>sgKm().get(r)?.kadar||'']]},
  parkir:{h:'Bayaran Parkir',n:'Parkir',add:'Tambah parkir',f:[D,['lokasi','Lokasi Parkir','text',{}],RESIT,CAJ()],amt:r=>num(r.caj),t:[['Tarikh',r=>dt(r.tarikh)],['Lokasi Parkir',r=>r.lokasi],['No. Resit',r=>r.resit]]},
@@ -449,7 +450,7 @@ const sgCell=x=>`<td>${esc(x)||'&nbsp;'}</td>`;
 Object.assign(CUST,{
  sgses:{label:'Sesi',problem(){return sg().ses.length?sgIssues(['ses'])[0]||'':'Tambah sekurang-kurangnya satu sesi.'},
   ui(){return`<p class="lead">Satu rekod bagi setiap sesi. Tempoh dan jumlah dikira daripada masa mula dan masa tamat.</p>`+sgList('ses')},live(){sgLive(['ses'])},issues:()=>sgIssues(['ses']),
-  paper(){const ind=v('sgAs')==='pInd',a=sg().ses,t=a.reduce((x,r)=>x+sgJam(r),0);return`<table class="p-t sgt"><thead><tr><th>Tarikh</th><th style="width:36%">Tajuk / Nama Program</th><th>Masa</th><th>Tempoh (Jam)</th>${ind?'':'<th>Kadar / Jam (RM)</th><th>Jumlah (RM)</th>'}</tr></thead><tbody>${(a.length?a:[newSg('ses')]).map(r=>`<tr>${sgCell(dt(r.tarikh))}${sgCell(r.tajuk)}${sgCell(r.mula&&r.tamat?r.mula+' – '+r.tamat:'')}${sgCell(sgJam(r)?+sgJam(r).toFixed(2):'')}${ind?'':sgCell(amt(sgRate()))+sgCell(amt(SGROW.ses.amt(r)))}</tr>`).join('')}<tr class="tot"><td colspan="3">${ind?'Jumlah Tempoh':'Jumlah Bayaran Saguhati'}</td><td>${t?+t.toFixed(2):''}</td>${ind?'':`<td></td><td>${amt(sgSum('ses'))}</td>`}</tr></tbody></table>`}},
+  paper(){const ind=v('sgAs')==='pInd',a=sg().ses,t=a.reduce((x,r)=>x+sgJam(r),0);return`<table class="p-t sgt"><thead><tr><th>Tarikh</th><th style="width:36%">Tajuk</th><th>Masa</th><th>Tempoh (Jam)</th>${ind?'':'<th>Kadar / Jam (RM)</th><th>Jumlah (RM)</th>'}</tr></thead><tbody>${(a.length?a:[newSg('ses')]).map(r=>`<tr>${sgCell(dt(r.tarikh))}${sgCell(r.tajuk)}${sgCell(r.mula&&r.tamat?r.mula+' – '+r.tamat:'')}${sgCell(sgJam(r)?+sgJam(r).toFixed(2):'')}${ind?'':sgCell(amt(sgRate()))+sgCell(amt(SGROW.ses.amt(r)))}</tr>`).join('')}<tr class="tot"><td colspan="3">${ind?'Jumlah Tempoh':'Jumlah Bayaran Saguhati'}</td><td>${t?+t.toFixed(2):''}</td>${ind?'':`<td></td><td>${amt(sgSum('ses'))}</td>`}</tr></tbody></table>`}},
  sgtrip:{label:'Tuntutan perjalanan',problem(){return sgIssues(SGTRIP)[0]||''},
   ui(){return`<p class="lead">Tambah tuntutan yang berkenaan sahaja. Biarkan kosong jika tiada. Resit dan tiket perlu dilampirkan.</p>`+SGTRIP.map(sgList).join('')},live(){sgLive(SGTRIP)},issues:()=>sgIssues(SGTRIP),
   paper(){const ls=SGTRIP.filter(l=>sg()[l].length);if(!ls.length)return'<div class="p-c"><p>Tiada tuntutan perjalanan</p></div>';
@@ -634,9 +635,9 @@ const sahkan=(h,a,o,t,x='')=>`<div class="p-b sah"><h4>${h}</h4><div class="in">
 function paperSg(f,c){const logo=document.querySelector('.top img').src,a=v('sgAs'),ker=sgKer(),o=a==='fKer'?'Fasilitator':'Penceramah',ind=a==='pInd';let L=0;const no=()=>String.fromCharCode(65+L++)+'. ';
  const sek=(h,b,x='')=>`<section class="p-sec"${x}><h2>${no()}${h}</h2>${b}</section>`,F=f.secs;
  return`<div class="p-head sgh1">${nop()}<img src="${logo}" alt=""><div><h1>Universiti Teknikal Malaysia Melaka</h1><p>Borang Bayaran Saguhati ${a?o:'Penceramah / Fasilitator'}${a?`<br>${esc(SGL[a])}`:''}</p></div>${a?`<small>UTeM/BEN/BPFS/${ker?'01':'02'}</small>`:''}</div>
- ${sek(URU,grid(f.person.filter(x=>!/^tp_/.test(x[0])),c))}
+ ${sek(URU,grid(f.person.filter(x=>!/^tp_/.test(x[0])&&x!==SGPROG),c))}
  ${sek('Maklumat '+(a?o:'Penceramah / Fasilitator'),grid(F[1][1].filter(aktif),c))}
- ${sek('Kenyataan Tuntutan'+(a?' '+esc(SGL[a]):''),grid([F[2][1][0]],c)+'<div style="border-top:.2mm solid #cdd4e5"></div>'+CUST.sgses.paper()+(ind?`<div style="border-top:.2mm solid #cdd4e5">${grid([['sgLump','Jumlah Lump Sum yang Dituntut, termasuk Kos Perjalanan dan Penginapan (RM)','rm',{w:6,hi:1}]],c)}</div>`:''))}
+ ${sek('Kenyataan Tuntutan'+(a?' '+esc(SGL[a]):''),grid([SGPROG],c)+'<div style="border-top:.2mm solid #cdd4e5"></div>'+CUST.sgses.paper()+(ind?`<div style="border-top:.2mm solid #cdd4e5">${grid([['sgLump','Jumlah Lump Sum yang Dituntut, termasuk Kos Perjalanan dan Penginapan (RM)','rm',{w:6,hi:1}]],c)}</div>`:''))}
  ${ind?'':sek('Kenyataan Tuntutan Perjalanan',CUST.sgtrip.paper())}
  <div class="p-jum"><span>Jumlah Keseluruhan Tuntutan</span><b>${c.val.sgTotal}</b></div>
  ${sek('Perakuan dan Kelulusan',`<div class="p-app one">${sahkan('Pemohon',['Jumlah tuntutan ini adalah selaras dengan kelayakan saya seperti yang ditetapkan.',`Saya telah mendapat kelulusan dan pelepasan daripada Ketua Jabatan untuk menjalankan tanggungjawab sebagai ${o.toLowerCase()} pada tarikh yang ditetapkan.`,'Saya telah menyerahkan resit / tiket asal yang berkaitan dengan tuntutan elaun yang layak saya peroleh.','Segala butiran yang dinyatakan dalam borang tuntutan ini adalah benar dan saya bertanggungjawab terhadapnya.'],'<p>Saya mengaku bahawa:</p>','Tandatangan Pemohon')}
@@ -660,7 +661,7 @@ const acts={print:tryPrint,
  backup(){flush();const a=document.createElement('a'),d=new Date(),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`Sandaran_Borang_Kadar_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},
  restore(){$('restore').click()},
  wipe(){ask('Padam semua data?','<p>Semua draf dan maklumat pemohon pada peranti ini akan dipadam dan tidak boleh dikembalikan.</p>',[['Batal','alt'],['Padam semua data','',()=>{S={food:{}};clearTimeout(timer);try{localStorage.removeItem(KEY)}catch(e){}$('saved').textContent='';home();toast('Semua data telah dipadam.')}]])},
- clear(){const f=cur;ask('Kosongkan borang ini?',`<p>Butiran borang ini akan dipadam. ${f.id==='t12'?'Maklumat urusetia':'Maklumat pemohon'} dikekalkan.</p>`,[['Batal','alt'],['Kosongkan','',()=>{for(const [id,,t,p] of f.secs.flatMap(s=>typeof s[1]==='string'?[]:s[1])){delete S[id];if(p.other)delete S[p.other[1]]}delete S['tp_'+f.id];if(f.id==='t4')S.food={};if(f.id==='t11')delete S.pk;if(f.id==='t12')delete S.sg;save();cur=null;openForm(f);scrollTo(0,0)}]])},
+ clear(){const f=cur;ask('Kosongkan borang ini?',`<p>Butiran borang ini akan dipadam. ${f.id==='t12'?'Maklumat urusetia':'Maklumat pemohon'} dikekalkan.</p>`,[['Batal','alt'],['Kosongkan','',()=>{for(const [id,,t,p] of f.secs.flatMap(s=>typeof s[1]==='string'?[]:s[1])){delete S[id];if(p.other)delete S[p.other[1]]}delete S['tp_'+f.id];if(f.id==='t4')S.food={};if(f.id==='t11')delete S.pk;if(f.id==='t12'){delete S.sg;delete S.sgProgram}save();cur=null;openForm(f);scrollTo(0,0)}]])},
  pkadd(b){const l=b.dataset.l,r=l==='stay'?newStay():newMeal();pk()[l].push(r);opened.add(r);pkChanged('pk'+l,`${l==='stay'?'s':'m'}${pk()[l].length-1}${l==='stay'?'name':'cat'}`)},
  pkdup(b){const i=+b.dataset.i,r=newStay({...pk().stay[i],name:''});pk().stay.splice(i+1,0,r);opened.delete(pk().stay[i]);opened.add(r);pkChanged('pkstay',`s${i+1}name`)},
  pkdel(b){const {l,i}=b.dataset,[r]=pk()[l].splice(+i,1);pkChanged('pk'+l);toast((l==='stay'?stayName(r,+i):r.cat||'Kategori')+' telah dibuang.')},
