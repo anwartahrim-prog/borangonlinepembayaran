@@ -279,6 +279,8 @@ const TEMPOH_BULAN=24, SEKAT=[0,2], INGAT=[3,4];
 /* Permohonan Terdahulu hanya diperlukan apabila tujuan yang ditanda melibatkan alat */
 const libatAlat=()=>[...SEKAT,...INGAT].some(i=>S.c10Purpose?.[i]);
 /* Borang tuntutan yang dicetak bersama: t8 bagi tujuan yang melibatkan alat, t9 bagi caj bulanan */
+/* Kelulusan bil terdahulu hanya diterima bagi tahun ini (tetap, tidak mengikut tahun semasa) */
+const TAHUN_BIL='2026';
 const libatCaj=()=>[1,2].some(i=>S.c10Purpose?.[i]), adaBil=()=>!!S.c10Bil?.[0];
 const lampiran=()=>[...(libatAlat()?['t8']:[]),...(libatCaj()?['t9']:[])];
 /* Kedudukan dalam PURPOSE yang tidak boleh dipilih. Kosongkan senarai ini untuk mengaktifkannya semula. */
@@ -321,8 +323,8 @@ const FORMS=[
  ['Maklumat Kadar yang Dimohon',[['nkRequested','Bayaran Kadar yang Dimohon (RM)','rm',{q:1,w:6,full:1,hi:1}],['nkBasis','Asas Kadar yang Dimohon','area',{q:1,w:6}]]],just('nkJust','Justifikasi Permohonan Kadar Bayaran')]},
 /* off:1 = tidak aktif: kekal dalam senarai tetapi tidak boleh dibuka. Buang off:1 untuk mengaktifkannya semula. */
 {id:'t10',slug:'induk-komunikasi',grp:1,name:'Borang Permohonan Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',desc:'Cetakan mengikut Tujuan Permohonan: borang permohonan yang diisi di sini, diikuti borang tuntutan kosong yang berkaitan untuk diisi dengan tangan',title:'Borang Permohonan Kelulusan',fail:'Permohonan Alat Komunikasi',cat:'Pembayaran Balik Kemudahan Alat Komunikasi / Pembayaran Caj Bulanan Alat Komunikasi Mudah Alih',app:'comm',pre:'c10',secs:[...commReq('c10'),['Permohonan Terdahulu',[['c10Prev','Permohonan Pembayaran Balik Kemudahan Alat Komunikasi Sebelum Ini','sel',{q:1,w:3,full:1,o:[['pernah','Pernah diluluskan'],['belum','Belum pernah diluluskan']]}],['c10Last','Tarikh Kelulusan Pembayaran Balik Kemudahan Alat Komunikasi','date',{q:1,w:3,full:1,if:()=>v('c10Prev')!=='belum'}]],libatAlat],
- ['Kelulusan Bayaran Bil Bulanan Terdahulu',[['c10Bil','Tanda jika berkenaan','checks',{o:['Pernah mendapat kelulusan bayaran bil bulanan sebelum ini'],ekor:()=>adaBil()?`. Tarikh kelulusan: <b>${dt(v('c10BilDate'))||'____________'}</b>`:''}],
-  ['c10BilDate','Tarikh Kelulusan Bayaran Bil Bulanan','date',{q:1,full:1,skrin:1,if:adaBil}]],libatCaj]]},
+ ['Kelulusan Bayaran Bil Bulanan Terdahulu',[['c10Bil','Tanda jika berkenaan','checks',{o:['Pernah mendapat kelulusan bayaran bil bulanan sebelum ini'],ekor:()=>adaBil()?`. Tarikh kelulusan: <b>${!problem(known.c10BilDate)&&dt(v('c10BilDate'))||'____________'}</b>`:''}],
+  ['c10BilDate','Tarikh Kelulusan Bayaran Bil Bulanan','date',{q:1,full:1,skrin:1,if:adaBil,tahun:TAHUN_BIL,hint:`Tarikh dalam tahun ${TAHUN_BIL} sahaja.`}]],libatCaj]]},
 {id:'t7',slug:'kelulusan-komunikasi',off:1,grp:1,name:'Kelulusan Pembelian / Caj Bulanan',desc:'Permohonan kelulusan sahaja, satu muka surat',title:'Borang Permohonan Kelulusan',cat:AKM,app:'comm',pre:'cm',secs:commReq('cm')},
 {id:'t8',slug:'tuntutan-alat',off:1,grp:1,name:'Tuntutan Bayaran Balik Alat',desc:'Tuntut semula harga belian alat komunikasi',title:'Borang Tuntutan Bayaran Balik',cat:KM,pre:'cl',secs:[
  ['Maklumat '+KM,[['clBrand','Jenama','text',{q:1,w:2}],['clModel','Model','text',{q:1,w:2}],['clSerial','No. Siri Telefon','text',{q:1,w:2}],['clPurchaseDate','Tarikh Beli','date',{q:1,w:2}],['clReceipt','No. Resit','text',{q:1,w:2}],['clPurchasePrice','Harga Belian (RM)','rm',{q:1,w:2}],['clClaimAmount','Jumlah Tuntutan (RM)','rm',{q:1,w:6,hi:1}]]],
@@ -548,6 +550,7 @@ function problem([id,,t,p]){
  if(id==='sgLump'&&num(x)>SGMAX)return`Jumlah lump sum tidak boleh melebihi ${rm(SGMAX)}.`;
  if(id==='sgEmail'&&!/^\S+@\S+\.\S+$/.test(x))return'Semak semula alamat emel ini.';
  if(p.after&&v(p.after)&&x<v(p.after))return'Tarikh ini lebih awal daripada tarikh mula.';
+ if(p.tahun&&x.slice(0,4)!==p.tahun)return`Tarikh kelulusan mesti dalam tahun ${p.tahun}.`;
  if((id==='c10Last'||id==='c10BilDate')&&x>hariIni())return'Tarikh ini belum berlaku. Semak semula.';
  if(id==='c10Last'&&tempoh24()?.sekat)return`Belum cukup ${TEMPOH_BULAN} bulan. Boleh memohon mulai ${tempoh24().mula}.`;
  if(id==='pkTo'&&pkSpan()>10)return'Tempoh program tidak boleh melebihi 10 hari.';
@@ -570,7 +573,7 @@ function fld(x){const [id,l,t,p]=x,star=p.q?' <em aria-hidden="true">*</em>':'',
   return `<fieldset class="full" id="${id}" tabindex="-1"><legend>${l}${star}</legend>${p.o.map((o,i)=>{const off=p.off?.includes(i);return`<label class="ck${off?' off':''}"><input type="checkbox" data-g="${id}" data-i="${i}" id="${id}_${i}"${a[i]?' checked':''}${off?' disabled':''}><span>${esc(o)}</span>${off?'<i>Tidak aktif</i>':''}</label>`}).join('')}${p.other?`<div id="w_${id}"${a[p.other[0]]?'':' hidden'}><label for="${p.other[1]}">Nyatakan</label><textarea id="${p.other[1]}" style="min-height:80px">${esc(S[p.other[1]]||'')}</textarea></div>`:''}<div class="err" id="e_${id}"></div></fieldset>`}
  if(t==='sel')c=`<select ${at}><option value="">Pilih</option>${p.o.map(o=>{const [a,b=a]=[o].flat();return`<option value="${esc(a)}"${a===S[id]?' selected':''}>${esc(b)}</option>`}).join('')}</select>`;
  else if(t==='area')c=`<textarea ${at}>${val}</textarea>`;
- else c=`<input ${at} value="${val}" type="${{date:'date',tel:'tel'}[t]||'text'}"${t==='rm'||t==='num'?' inputmode="decimal"':''}${t==='rm'?' placeholder="RM 0.00"':''} autocomplete="${p.ac||'off'}">`;
+ else c=`<input ${at}${p.tahun?` min="${p.tahun}-01-01" max="${[p.tahun+'-12-31',hariIni()].sort()[0]}"`:''} value="${val}" type="${{date:'date',tel:'tel'}[t]||'text'}"${t==='rm'||t==='num'?' inputmode="decimal"':''}${t==='rm'?' placeholder="RM 0.00"':''} autocomplete="${p.ac||'off'}">`;
  return `<div${p.full||t==='area'?' class="full"':''}><label for="${id}">${l}${star}</label>${c}${p.hint?`<div class="count" style="text-align:left">${p.hint}</div>`:''}<div class="err" id="e_${id}"></div></div>`}
 const foodUI=()=>`<p class="lead">Buka jenis jamuan yang berkenaan sahaja, kemudian isi bilangan peserta dan kadar yang dimohon bagi seorang.</p><div id="food" tabindex="-1">${MEALS.map(([n,rows],i)=>`<details class="meal"${rows.some(r=>filled(r[0]))?' open':''}><summary><span>${esc(n)}</span><output id="g_${i}"></output></summary>${rows.map(([k,l,r])=>{const s=S.food[k]||{};return`<div class="mrow"><div><b>${l}</b><small>Kadar rasmi ${rm(r)}</small></div><div><label for="n_${k}">Peserta</label><input id="n_${k}" data-k="${k}" data-p="n" inputmode="numeric" autocomplete="off" value="${esc(s.n||'')}"></div><div><label for="r_${k}">Kadar dimohon</label><input id="r_${k}" data-k="${k}" data-p="rate" inputmode="decimal" autocomplete="off" placeholder="RM 0.00" value="${esc(s.rate||'')}"></div><output id="o_${k}"></output></div>`}).join('')}</details>`).join('')}</div><div class="err" id="e_food"></div>`;
 
