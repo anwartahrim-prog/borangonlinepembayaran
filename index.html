@@ -285,6 +285,7 @@ const libatCaj=()=>[1,2].some(i=>S.c10Purpose?.[i]), adaBil=()=>!!S.c10Bil?.[0];
 const lampiran=()=>[...(libatAlat()?['t8']:[]),...(libatCaj()?['t9']:[])];
 /* Kedudukan dalam PURPOSE yang tidak boleh dipilih. Kosongkan senarai ini untuk mengaktifkannya semula. */
 const TUJUAN_OFF=[2,3,4];
+const semakDok=id=>['Senarai Semak Dokumen',[[id,'Tandakan dokumen yang disertakan:','checks',{q:1,o:['Borang Kelulusan Bayaran Balik','Resit','Bukti Pembayaran']}]]];
 const commReq=p=>[['Butiran Permohonan',[[p+'Purpose','Tujuan Permohonan','checks',{q:1,o:PURPOSE,off:TUJUAN_OFF}],[p+'Justification','Justifikasi Permohonan','area',{q:1,w:6}]]]];
 const LK='Borang Permohonan Kelulusan Lebih Kadar', KM='Alat Komunikasi Mudah Alih', AKM='Kelulusan Pembelian Alat Komunikasi / Pembayaran Caj Bulanan Kemudahan '+KM;
 const SPGRED=[['top','Kumpulan Pengurusan Tertinggi'],['14','Pengurusan & Profesional Gred 14–15'],['11','Pengurusan & Profesional Gred 11–13'],['9','Pengurusan & Profesional Gred 9–10'],['pelaksana','Kumpulan Pelaksana']];
@@ -328,11 +329,12 @@ const FORMS=[
 {id:'t7',slug:'kelulusan-komunikasi',off:1,grp:1,name:'Kelulusan Pembelian / Caj Bulanan',desc:'Permohonan kelulusan sahaja, satu muka surat',title:'Borang Permohonan Kelulusan',cat:AKM,app:'comm',pre:'cm',secs:commReq('cm')},
 {id:'t8',slug:'tuntutan-alat',off:1,grp:1,name:'Tuntutan Bayaran Balik Alat',desc:'Tuntut semula harga belian alat komunikasi',title:'Borang Tuntutan Bayaran Balik',cat:KM,pre:'cl',secs:[
  ['Maklumat '+KM,[['clBrand','Jenama','text',{q:1,w:2}],['clModel','Model','text',{q:1,w:2}],['clSerial','No. Siri Telefon','text',{q:1,w:2}],['clPurchaseDate','Tarikh Beli','date',{q:1,w:2}],['clReceipt','No. Resit','text',{q:1,w:2}],['clPurchasePrice','Harga Belian (RM)','rm',{q:1,w:2}],['clClaimAmount','Jumlah Tuntutan (RM)','rm',{q:1,w:6,hi:1}]]],
- ['Senarai Semak Dokumen',[['clDocs','Tandakan dokumen yang disertakan:','checks',{q:1,o:['Borang Kelulusan Bayaran Balik','Resit','Bukti Pembayaran']}]]],
+ semakDok('clDocs'),
  ['Pengakuan',[['claimDeclaration','Saya mengaku bahawa:','checks',{q:1,o:['Telah menggunakan alat komunikasi mudah alih melebihi 2 tahun;','Tuntutan ini dibuat mengikut kadar dan syarat yang ditetapkan di bawah peraturan alat komunikasi mudah alih yang sedang berkuat kuasa;','Semua butiran tuntutan yang dinyatakan di atas adalah benar.','Lain-lain (sila nyatakan):'],other:[3,'clOtherDeclaration']}]]]]},
 {id:'t9',slug:'tuntutan-caj',off:1,grp:1,name:'Tuntutan Caj Bulanan',desc:'Pembayaran bil telefon bulanan',title:'Borang Tuntutan Pembayaran Caj Bulanan',cat:KM,pre:'c9',two:1,secs:[
  ['Maklumat Pembayaran',[['c9BillMonth','Bayaran Bil Telefon bagi Bulan','sel',{q:1,w:2,o:MONTHS}],['c9BillYear','Tahun','sel',{q:1,w:2,o:[String(yr),String(yr-1)]}],['c9Amount','Jumlah Permohonan (RM)','rm',{q:1,w:2,hi:1,full:1}]]],
  ['Sebab Permohonan',[['c9Reason','Sebab permohonan:','checks',{q:1,o:['Kerap membuat panggilan rasmi di luar pejabat/waktu pejabat','Perlu membuat panggilan mustahak','Lain-lain (sila nyatakan):'],other:[2,'c9OtherReason']}]]],
+ semakDok('c9Docs'),
  ['Pengakuan',[['c9Declaration','Saya mengaku bahawa:','checks',{q:1,o:['Telah menggunakan alat komunikasi mudah alih saya bagi tujuan di atas;','Tuntutan ini dibuat mengikut kadar dan syarat yang telah ditetapkan di bawah peraturan alat komunikasi mudah alih yang sedang berkuat kuasa;','Semua butiran tuntutan yang dinyatakan di atas adalah benar.']}]]]]}];
 /* No. permohonan = nombor staf (STAF_DIGIT digit) + tarikh borang dicetak HHBBTTTT + kod borang. Ubah bilangan digit dan kod di sini. */
 const KOD={t2:'INP',t3:'CRM',t4:'JMN',t11:'PKJ',t5:'LLN',t6:'TKD',t10:'KOM',t12:'SGH'};
